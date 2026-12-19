@@ -1,6 +1,7 @@
 import type { PosterSuggestion } from "../contracts";
 import type { PosterType } from "./image";
 import { readWithIlmu } from "./ilmu";
+import { readWithNebius } from "./nebius";
 import { prayerFromTimeText, prayerFromTitle, type PrayerName } from "./prayer";
 import { cleanText, MAX_SHORT_TEXT, resolvePrintedDate, toPosterSuggestion } from "./suggestion";
 
@@ -59,12 +60,16 @@ function toPosterReading(raw: unknown): PosterReading {
 
 const malaysiaToday = () => new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-/** Reads a poster with ILMU, or returns the labelled sample when POSTER_AI_MODE=demo. */
+/** Reads a poster with Nebius Token Factory (when NEBIUS_API_KEY is set), ILMU, or returns the labelled demo sample. */
 export async function readPoster(image: PosterImage): Promise<PosterExtraction> {
   if (process.env.POSTER_AI_MODE === "demo") {
     return { source: "demo", suggestion: toPosterReading(DEMO_RESULT) };
   }
-  const apiKey = process.env.POSTER_AI_API_KEY;
-  if (!apiKey) throw new PosterReaderUnavailableError("POSTER_AI_API_KEY is not set.");
+  const nebiusKey = process.env.NEBIUS_API_KEY?.trim();
+  if (nebiusKey) {
+    return { source: "ai", suggestion: toPosterReading(await readWithNebius(image, nebiusKey)) };
+  }
+  const apiKey = process.env.POSTER_AI_API_KEY?.trim();
+  if (!apiKey) throw new PosterReaderUnavailableError("Neither NEBIUS_API_KEY nor POSTER_AI_API_KEY is set.");
   return { source: "ai", suggestion: toPosterReading(await readWithIlmu(image, apiKey)) };
 }
