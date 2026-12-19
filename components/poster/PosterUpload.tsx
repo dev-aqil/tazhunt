@@ -13,9 +13,9 @@ export function PosterUpload({ isReading, error, onPoster, onManual }: PosterUpl
     <div className={styles.upload}>
       <div className={styles.dropzone}>
         <h2>Add your event poster</h2>
-        <p id="poster-help">JPG, PNG or WebP, up to 5 MB</p>
+        <p id="poster-help">JPG, PNG or WebP, up to 5 MB. We blur QR codes and bank details.</p>
         <label className={styles.primary} data-busy={isReading}>
-          {isReading ? "Reading your poster…" : "Choose poster"}
+          {isReading ? "Checking your poster…" : "Choose poster"}
           <input
             className={styles.fileInput}
             type="file"

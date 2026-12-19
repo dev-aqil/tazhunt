@@ -6,9 +6,12 @@ import { requestPosterReading } from "../../lib/poster/client";
 import { EMPTY_POSTER_FORM, formFromSuggestion, type PosterForm } from "../../lib/poster/form";
 import { posterFileError } from "../../lib/poster/image";
 import type { PrayerName } from "../../lib/poster/prayer";
+import { protectPoster, type ProtectedPoster } from "../../lib/poster/protect";
 import { PosterReview, type ReviewMode } from "./PosterReview";
 import { PosterUpload } from "./PosterUpload";
 import styles from "./poster.module.css";
+
+const CHECK_FAILED = "We couldn't check this poster for QR codes and bank details, so we didn't use it. Try again, or type the details yourself.";
 
 interface PosterImportProps {
   venues: Venue[];
@@ -23,8 +26,15 @@ interface Review {
   afterPrayer: PrayerName | null;
 }
 
+function safetyNote({ hasBlurredQr, hasBlurredBankDetails }: ProtectedPoster): string {
+  const blurred = [hasBlurredQr && "a QR code", hasBlurredBankDetails && "bank details"].filter(Boolean).join(" and ");
+  return blurred
+    ? `For safety, we blurred ${blurred}. Check that nothing private is still showing.`
+    : "We didn't find a QR code or bank details. Check that nothing private is showing.";
+}
+
 export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
-  const [poster, setPoster] = useState<File | null>(null);
+  const [poster, setPoster] = useState<ProtectedPoster | null>(null);
   const [posterPreview, setPosterPreview] = useState<string | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [isReading, setIsReading] = useState(false);
@@ -34,7 +44,7 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
   useEffect(() => () => activeRead.current?.abort(), []);
   useEffect(() => {
     if (!poster) return;
-    const url = URL.createObjectURL(poster);
+    const url = URL.createObjectURL(poster.poster);
     setPosterPreview(url);
     return () => {
       URL.revokeObjectURL(url);
@@ -51,7 +61,20 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
     activeRead.current?.abort();
     activeRead.current = controller;
     setIsReading(true);
-    const result = await requestPosterReading(file, controller.signal);
+
+    let checked: ProtectedPoster;
+    try {
+      checked = await protectPoster(file);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      console.error("Poster safety check failed", error);
+      setIsReading(false);
+      setUploadError(CHECK_FAILED);
+      return;
+    }
+    if (controller.signal.aborted) return;
+
+    const result = await requestPosterReading(checked.poster, controller.signal);
     if (result.kind === "stopped") return;
 
     setIsReading(false);
@@ -59,7 +82,7 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
       setUploadError(result.message);
       return;
     }
-    setPoster(file);
+    setPoster(checked);
     setReview(result.kind === "read"
       ? { mode: result.isDemo ? "demo" : "ai", form: formFromSuggestion(result.suggestion, venues), venueName: result.suggestion.venueName, afterPrayer: result.suggestion.afterPrayer }
       : { mode: "unavailable", form: EMPTY_POSTER_FORM, venueName: null, afterPrayer: null });
@@ -91,9 +114,10 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
           posterVenueName={review.venueName}
           afterPrayer={review.afterPrayer}
           posterPreview={posterPreview}
+          posterSafetyNote={poster && safetyNote(poster)}
           venues={venues}
           onBack={startOver}
-          onSave={(event) => onSaveDraft(event, poster)}
+          onSave={(event) => onSaveDraft(event, poster?.poster ?? null)}
         />
       ) : (
         <PosterUpload isReading={isReading} error={uploadError} onPoster={handlePoster} onManual={typeManually} />

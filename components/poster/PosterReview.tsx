@@ -21,6 +21,7 @@ interface PosterReviewProps {
   /** Set when the poster says "after <prayer>" instead of a clock time. */
   afterPrayer: PrayerName | null;
   posterPreview: string | null;
+  posterSafetyNote: string | null;
   venues: Venue[];
   onBack: () => void;
   onSave: (event: EventInput) => Promise<void>;
@@ -45,7 +46,7 @@ function Field({ name, label, required = false, message, info, children }: Field
   );
 }
 
-export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, posterPreview, venues, onBack, onSave }: PosterReviewProps) {
+export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, posterPreview, posterSafetyNote, venues, onBack, onSave }: PosterReviewProps) {
   const [typedForm, setForm] = useState(initialForm);
   const [hasTypedTime, setHasTypedTime] = useState(false);
   const [errors, setErrors] = useState<PosterFormErrors>({});
@@ -116,7 +117,12 @@ export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, 
     <form ref={formElement} onSubmit={handleSubmit} noValidate>
       <p className={styles.note} data-mode={mode} role="status">{NOTES[mode]}</p>
       <div className={styles.columns}>
-        {posterPreview && <img className={styles.preview} src={posterPreview} alt="Your uploaded poster" />}
+        {posterPreview && (
+          <figure className={styles.poster}>
+            <img className={styles.preview} src={posterPreview} alt="Your uploaded poster" />
+            <figcaption>{posterSafetyNote}</figcaption>
+          </figure>
+        )}
         <div className={styles.fields}>
           <Field name="title" label="Title" required message={messageFor("title")}>
             <input type="text" maxLength={200} {...bind("title")} />

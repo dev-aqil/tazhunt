@@ -5,3 +5,5 @@ out/
 !.env.example
 next-env.d.ts
 *.tsbuildinfo
+# Copied from node_modules by scripts/copy-poster-scanner.mjs
+public/poster-scanner/
