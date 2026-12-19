@@ -126,6 +126,26 @@ export default function OrganizerDashboard() {
         </Link>
       </section>
 
+      <section className="org-stats" aria-label={t.yourEvents}>
+        <div className="org-stat">
+          <span className="org-stat__label">{t.statUpcoming}</span>
+          <strong className="org-stat__value">{events ? groups.upcoming.length : "–"}</strong>
+        </div>
+        <div className={`org-stat${needConfirm > 0 ? " org-stat--warn" : ""}`}>
+          <span className="org-stat__label">{t.statPending}</span>
+          <strong className="org-stat__value">{events ? needConfirm : "–"}</strong>
+          {events && <span className="org-stat__tag">{needConfirm > 0 ? t.needsAction : t.allConfirmed}</span>}
+        </div>
+        <div className="org-stat">
+          <span className="org-stat__label">{t.statDrafts}</span>
+          <strong className="org-stat__value">{events ? groups.drafts.length : "–"}</strong>
+        </div>
+        <div className="org-stat">
+          <span className="org-stat__label">{t.statCancelled}</span>
+          <strong className="org-stat__value">{events ? sorted.filter((e) => e.status === "cancelled").length : "–"}</strong>
+        </div>
+      </section>
+
       {needConfirm > 0 && (
         <p className="org-callout" role="status">
           <Icon name="clock" size={20} />
