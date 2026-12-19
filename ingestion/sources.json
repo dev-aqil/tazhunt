@@ -5,6 +5,15 @@
   "defaultRetryDelayMs": 500,
   "sources": [
     {
+      "id": "telegram-infomaulid",
+      "name": "Info Maulid (public Telegram channel)",
+      "type": "telegram_public",
+      "enabled": true,
+      "channel": "infomaulid",
+      "organizationId": null,
+      "notes": "Reads public https://t.me/s/infomaulid HTML (no login, no API key). Posts enter as draft for review."
+    },
+    {
       "id": "mssaas-official-wp",
       "name": "Masjid Sultan Salahuddin Abdul Aziz Shah (official WordPress API)",
       "type": "wordpress_json",

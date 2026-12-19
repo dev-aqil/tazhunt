@@ -23,6 +23,7 @@ import {
   deduplicateCandidates,
   fetchFacebookPageGraph,
   fetchFacebookUrlOg,
+  fetchTelegramPublicChannel,
   fetchWordpressJson,
   matchKnownVenueId,
   withRetry,
@@ -86,6 +87,10 @@ async function runSource(source, config, retrievedAt) {
   }
   if (source.type === "wordpress_json") {
     const items = await withRetry(() => fetchWordpressJson(source, retrievedAt), retryOpts);
+    return { skipped: false, reason: null, items };
+  }
+  if (source.type === "telegram_public") {
+    const items = await withRetry(() => fetchTelegramPublicChannel(source, retrievedAt), retryOpts);
     return { skipped: false, reason: null, items };
   }
   return { skipped: true, reason: `Unsupported source type: ${source.type}`, items: [] };
