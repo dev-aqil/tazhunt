@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "timezone": "Asia/Kuala_Lumpur",
+  "defaultRetryAttempts": 2,
+  "defaultRetryDelayMs": 500,
+  "sources": [
+    {
+      "id": "telegram-infomaulid",
+      "name": "Info Maulid (public Telegram channel)",
+      "type": "telegram_public",
+      "enabled": true,
+      "channel": "infomaulid",
+      "organizationId": null,
+      "notes": "Reads public https://t.me/s/infomaulid HTML (no login, no API key). Posts enter as draft for review."
+    },
+    {
+      "id": "mssaas-official-wp",
+      "name": "Masjid Sultan Salahuddin Abdul Aziz Shah (official WordPress API)",
+      "type": "wordpress_json",
+      "enabled": true,
+      "url": "https://www.mssaas.gov.my/wp-json/wp/v2/posts?_embed=1&per_page=10",
+      "venueName": "Masjid Sultan Salahuddin Abdul Aziz Shah",
+      "keywords": ["kuliah", "tazkirah", "ceramah", "majlis", "kelas", "daurah", "diskusi", "wacana", "tafsir", "forum", "bengkel", "dhuha", "maghrib", "subuh", "isyak"],
+      "organizationId": null,
+      "notes": "Official Malaysian mosque website exposing public WordPress REST JSON with permanent poster image URLs."
+    },
+    {
+      "id": "mssaas-public-post-sample",
+      "name": "Masjid Sultan Salahuddin Abdul Aziz Shah (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://web.facebook.com/story.php?story_fbid=1157246733948159&id=100089885295843",
+      "organizationId": null,
+      "notes": "Public OpenGraph metadata only; posterUrl can be reviewed or passed to #6 extraction."
+    },
+    {
+      "id": "masjid-wilayah-fb-post",
+      "name": "Masjid Wilayah Persekutuan - Rasmi (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://www.facebook.com/share/p/1ABYjWHXo5/?mibextid=wwXIfr",
+      "organizationId": null,
+      "notes": "Public Facebook share link resolved via OpenGraph."
+    },
+    {
+      "id": "mubz-wangsa-maju-fb-post",
+      "name": "Masjid Usamah Bin Zaid, Wangsa Maju (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://www.facebook.com/share/p/1CY7memBsw/?mibextid=wwXIfr",
+      "organizationId": null,
+      "notes": "Public Facebook share link resolved via OpenGraph."
+    },
+    {
+      "id": "masjid-putra-fb-post",
+      "name": "Masjid Putra Putrajaya (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://www.facebook.com/share/p/1Kyf2cMwxf/?mibextid=wwXIfr",
+      "organizationId": null,
+      "notes": "Public Facebook share link resolved via OpenGraph."
+    },
+    {
+      "id": "tazhunt-demo-masjid-graph",
+      "name": "TazHunt Demo Masjid (official Meta Graph API)",
+      "type": "facebook_page",
+      "enabled": true,
+      "pageIdEnv": "META_PAGE_ID",
+      "tokenEnv": "META_PAGE_ACCESS_TOKEN",
+      "graphVersionEnv": "META_GRAPH_VERSION",
+      "organizationId": null,
+      "notes": "Requires server-only META_PAGE_ID and META_PAGE_ACCESS_TOKEN env vars. Skipped gracefully when unset."
+    }
+  ]
+}
