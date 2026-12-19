@@ -10,11 +10,13 @@
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
+    "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
