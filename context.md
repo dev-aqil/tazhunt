@@ -482,14 +482,14 @@ No decision has been made to scrape competitor event data. The primary source of
 3. Should public transport be emphasized in UI ordering even though "all modes" was chosen?
 4. What is the final confirmation window — 24 hours suggested, configurable?
 5. Merge **My Events** and **Saved**, or keep both? The discussion noted they overlap.
-6. Final tech stack, auth provider, hosting and notification infrastructure.
-7. Concrete data model/schema and API contracts.
+6. Hosting and notification infrastructure; managed Supabase PostgreSQL, Auth and Storage are confirmed for the backend (see §12).
+7. Database implementation and migration details (#7); the shared event/API contract is defined in §12 and lib/contracts.ts.
 8. How to validate the problem with real students and organizers before/after the hackathon.
 9. Long-term business/sustainability model (suggested: free for students and mosques initially; partnerships later).
 10. Whether to adopt the **[Suggested]** extras: Tazkirah Journal, route-aware nearby notifications ("while commuting" alerts within 1/3/5/10 km from the original concept), "travel-friendly events" sorting, attendance analytics, community feedback. (Organizer-side poster/AI extraction is now tracked as P0 issue #6.)
 11. Final approval of tagline and visual sample (sample image not available in the source discussion).
 12. Exact shape of the single front-end demo flow for the 5-hour sprint (see §5.6 and §10).
-13. Final stack: issue #1 prefers a **mobile-first PWA + responsive organizer dashboard + one backend**, pending team confirmation.
+13. Confirmed stack: **mobile-first Next.js app + responsive organizer dashboard + managed Supabase backend** (see §12).
 14. Attendance-reward verification mechanism and sponsor model for stretch issue #11 (demo only).
 15. Issue owners: none of issues #1–#11 had assignees at the time of writing.
 
@@ -525,7 +525,7 @@ If you are continuing this project:
 
 | # | Title | Priority | Key scope / acceptance | Depends on |
 |---|---|---|---|---|
-| 1 | Project foundation and shared contracts | **P0 · First** | Agree stack, repo structure, local dev commands, env var names, event schema/statuses/API contract; team can run project locally. Preference: **mobile-first PWA + responsive organizer dashboard + one backend**, pending team confirmation | — |
+| 1 | Project foundation and shared contracts | **P0 · First** | Agree stack, repo structure, local dev commands, env var names, event schema/statuses/API contract; team can run project locally. Confirmed: **mobile-first Next.js app + responsive organizer dashboard + managed Supabase backend** | — |
 | 2 | Shared design system and UI components | P0 | Turquoise/emerald tokens, typography, controls, event cards, confirmation states, accessible touch targets for both surfaces | #1 |
 | 3 | Student event discovery and details | P0 | Home, Find Nearby, map/list, event details; campus/current-location anchor with manual fallback; radius filters; status + last update; location-denied/empty states; save → My Events | #1, #2, #7 |
 | 4 | Travel planning and navigation | P0 | Walking + driving routes/ETAs when supported; cycling/motorcycle/transit only if coverage and time allow; clear fallback; no invented ETAs; open in map app | #1, #3, #7 |
@@ -578,3 +578,75 @@ Optional: live demo URL, Git commit hash, downloadable project copy and its SHA-
 The working build and technical quality together account for 50%. Prioritize a genuinely usable, integrated prototype: organizer publishes or confirms an event, student finds it, checks its status, compares available travel options and opens directions. Test actual interactions and shared data, including dashboard changes appearing in the student interface. Seeded data and demo limitations must be clear. Preserve enough time to fix integration bugs, record the demo and submit. Stretch rewards must not delay the core flow.
 
 Finalists present for 4 minutes followed by 2 minutes of Q&A. See the official schedule at https://theconfidentmuslim.app/events/hackathon-2026.
+
+## 12. Shared implementation contract (issue #1)
+
+### 12.1 Architecture
+
+The existing Next.js App Router, React and TypeScript project is the frontend foundation. Build student and organizer views in the same repository and use one shared HTTP API. The student interface is mobile-first and may be installed as a PWA once PWA setup is implemented. The organizer interface is responsive for desktop and mobile. A separate presentation route can be added during the final sprint.
+
+Managed Supabase PostgreSQL, Auth and Storage are the confirmed backend. Blakie (idrisharis12) owns Supabase project creation, migrations, permissions and the shared event APIs in issue #7. The HTTP contract below is independent of the backend implementation. Google Maps Platform is the proposed routing provider; confirm successful route responses for the pilot area. Select the poster vision provider with the owner of #6.
+
+- `app/(student)/`: future shared student layout and routes `/`, `/nearby`, `/events/[id]`, `/events/[id]/travel`, `/saved` and `/profile`. Coordinate moving the existing mobile shell into the group before adding routes under it.
+- `app/organizer/`: organizer dashboard and event editing screens, owned by #5.
+- `app/api/`: shared server API. #7 owns event, venue, authentication and saved-event persistence; #4 owns travel; #6 owns poster extraction.
+- `lib/contracts.ts`: canonical TypeScript payloads for all frontend/API contributors.
+- `public/icons/`, `app/globals.css`: existing mobile design foundation, owned by #2/#13 within their assigned scopes.
+
+Run `npm ci`, then `npm run dev` from the repository root and open http://localhost:3000. Use `npm run build` before opening a PR. Copy `.env.example` to `.env.local` only when using a real integration. Fill the relevant values after the issue owners provide access privately. Never commit actual credentials. Browser map keys must be restricted to authorized origins/APIs; private integration keys remain server-side.
+
+### 12.2 Shared event data
+
+Import the shapes from `lib/contracts.ts`. IDs are opaque strings, date/time values use ISO 8601 timestamps with an explicit timezone, and the UI presents them in Malaysia time. Coordinates use decimal latitude/longitude. Missing optional content uses null. The read model embeds a venue and an organization to avoid extra frontend requests.
+
+Supabase PostgreSQL storage contract (issue #7):
+
+| Entity | Minimum fields |
+|---|---|
+| organizations | id, name, verified |
+| organization_members | organization_id, user_id, role |
+| venues | id, name, address, latitude, longitude, photo_url |
+| events | id, organization_id, venue_id, title, speaker, topic, description, starts_at, ends_at, poster_url, status, last_confirmed_at, confirmed_by, updated_at |
+| saved_events | user_id, event_id, saved_at; unique pair of user_id and event_id |
+
+Keep the organization verification flag separate from the status of individual events. Public API responses omit internal account identifiers; backend records who confirmed an event.
+
+| Status | Display / behavior |
+|---|---|
+| draft | Private to authorized organizer staff; not listed for students. |
+| published | Listed for discovery; show Awaiting confirmation. |
+| confirmed | Show Confirmed with lastConfirmedAt. |
+| changed | Show Updated / awaiting reconfirmation following a schedule or venue change. |
+| cancelled | Show Cancelled; override previous confirmation. |
+| completed | Past event; exclude from upcoming discovery. |
+
+Valid lifecycle: draft -> published -> confirmed; published/confirmed -> changed when significant details change; published/confirmed/changed -> confirmed by authorized organizer; published/confirmed/changed -> cancelled; published/confirmed/changed -> completed when past. Cancelling takes precedence, so cancelled events cannot be confirmed via the normal action API. Reconfirmation updates lastConfirmedAt and the internal confirming user. Changed and cancelled events may retain the historical confirmation timestamp, but their current status controls the UI. Only published/confirmed/changed future events appear by default in upcoming discovery. Existing saved events still show cancellation or changes.
+
+### 12.3 HTTP contract
+
+Every JSON response uses `ApiResponse<T>`: success returns data and null error; failure returns null data and a machine-readable error code/message. Server checks authentication, organization membership, input and status transitions. Use HTTP 400 for invalid input, 401 for unauthenticated, 403 for forbidden, 404 for missing resources, 409 for invalid state changes, and 500 for unexpected failures.
+
+| Method | Path | Request / response | Owner |
+|---|---|---|---|
+| GET | /api/events | Optional lat, lng, radiusKm (1/3/5/10), q, date (YYYY-MM-DD in Malaysia time); returns EventListItem[] | #7 |
+| GET | /api/events/:id | Returns TazkirahEvent; excludes drafts from public access | #7 |
+| GET | /api/venues | Returns Venue[] for venue selection | #7 |
+| GET | /api/organizer/events | Returns authenticated organizer's TazkirahEvent[] including drafts | #7 |
+| POST | /api/organizer/events | EventInput; creates draft and returns TazkirahEvent | #7 |
+| PATCH | /api/organizer/events/:id | Partial<EventInput>; updates fields and returns TazkirahEvent | #7 |
+| POST | /api/organizer/events/:id/actions | { action: EventAction }; returns updated TazkirahEvent | #7 |
+| GET | /api/saved-events | Returns authenticated user's TazkirahEvent[] | #7 |
+| PUT | /api/saved-events/:id | Idempotently save an event; returns { saved: true } | #7 |
+| DELETE | /api/saved-events/:id | Idempotently remove an event; returns { saved: false } | #7 |
+| POST | /api/travel | TravelRequest; returns TravelOption[] | #4 |
+| POST | /api/poster/extract | Multipart image field `poster`; returns PosterSuggestion for human review | #6 |
+
+Event listing supplies straight-line distanceKm when an origin is provided, otherwise null. Filtering by radius requires both coordinates. Route durationSeconds and distanceMeters come from actual routing results. Unavailable transport modes return available false with null duration and distance; external navigation fallback may still have a directionsUrl. Poster extraction suggestions are editable and unsupported/uncertain fields remain null. The organizer resolves a suggested venue name to an existing venue ID before saving. A poster suggestion never publishes an event automatically.
+
+### 12.4 Integration workflow
+
+- #3 and #5 can build UI against the shared types using local fixtures until #7 endpoints are ready. Use the exact shared payload shapes; keep any temporary fixtures within the assigned feature branch.
+- #7 implements data storage and event API authorization; never trust user-supplied organization IDs or verification state. Derive the identity from the authenticated session. Seed venues/events with mixed statuses near the agreed pilot.
+- #4 and #6 each implement the documented portions of the API and coordinate their integration points with the frontend owners.
+- #8 validates a change from the organizer interface appearing in student discovery and saved-event views, plus routing and poster fallback behavior. Re-fetch on screen focus or after a known mutation; live push is not required for this sprint.
+- Changes to this shared contract require coordination among the issue owners before merging. Keep one stable event shape instead of divergent copies in frontend branches.
