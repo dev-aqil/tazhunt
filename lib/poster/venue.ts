@@ -58,7 +58,10 @@ function isElsewhere({ venueName, venueAddress }: PosterLocation, venue: Venue):
 
   const savedAddress = toWords(venue.address);
   const savedPlace = keyWords([...savedName, ...savedAddress]);
-  return keyWords(savedAddress).size > 0 && posterPlace.length > 0 && !posterPlace.some((word) => savedPlace.has(word));
+  // A shared state or city alone does not establish that two same-named mosques are the same place.
+  const broadAreas = new Set(["selangor", "kuala", "lumpur", "johor", "kedah", "kelantan", "melaka", "negeri", "sembilan", "pahang", "perak", "perlis", "pulau", "pinang", "sabah", "sarawak", "terengganu", "putrajaya", "labuan"]);
+  return keyWords(savedAddress).size > 0 && posterPlace.length > 0 &&
+    !posterPlace.some((word) => !broadAreas.has(word) && savedPlace.has(word));
 }
 
 /** Finds the one saved venue that fits both the name and the location, or null when none or several fit. */
@@ -96,7 +99,7 @@ export function toMapPlaces(body: unknown): MapPlace[] {
     const latitude = parseFloat(String(lat));
     const longitude = parseFloat(String(lon));
     const [name, ...address] = typeof label === "string" ? splitParts(label) : [];
-    if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return [];
     return [{ name, address: address.filter((part) => part !== "Malaysia").join(", "), latitude, longitude }];
   });
 }

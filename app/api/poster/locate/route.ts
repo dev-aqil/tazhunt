@@ -10,6 +10,8 @@ const MAX_PLACES = 3;
 const SEARCH_GAP_MS = 1_000;
 /** Repeated searches are answered from the cache, as OpenStreetMap asks. */
 const CACHE_SECONDS = 24 * 60 * 60;
+let searching = false;
+let lastSearchAt = 0;
 
 function failure(status: number, code: string, message: string) {
   return Response.json({ data: null, error: { code, message } } satisfies ApiResponse<MapPlace[]>, { status });
@@ -31,10 +33,15 @@ export async function GET(request: Request) {
   const query = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (query.length < MIN_QUERY || query.length > MAX_QUERY) return failure(400, "INVALID_REQUEST", "Send a venue to look for.");
 
+  // Serialize searches in this server process and space every upstream request.
+  if (searching) return failure(429, "MAP_BUSY", "The map search is busy. Try again.");
+  searching = true;
   try {
     let places: MapPlace[] = [];
-    for (const [index, text] of mapQueries(query).entries()) {
-      if (index > 0) await new Promise((resolve) => setTimeout(resolve, SEARCH_GAP_MS));
+    for (const text of mapQueries(query)) {
+      const wait = Math.max(0, lastSearchAt + SEARCH_GAP_MS - Date.now());
+      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      lastSearchAt = Date.now();
       places = await searchMap(text);
       if (places.length > 0) break;
     }
@@ -42,5 +49,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Map search failed", error);
     return failure(503, "MAP_UNAVAILABLE", "The map search is unavailable. Try again.");
+  } finally {
+    searching = false;
   }
 }

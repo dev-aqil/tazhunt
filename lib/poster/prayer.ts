@@ -64,6 +64,7 @@ export function prayerFromTitle(title: string | null): PrayerName | null {
 
 /** Adds the team rule to an HH:MM time. Returns null if it would pass midnight. */
 export function startTimeAfterPrayer(prayerTime: string): string | null {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(prayerTime)) return null;
   const [hours, minutes] = prayerTime.split(":").map(Number);
   const total = hours * 60 + minutes + MINUTES_AFTER_PRAYER;
   if (!(total < 24 * 60)) return null;
@@ -75,10 +76,12 @@ export function parseJakimPrayerTime(body: unknown, date: string, prayer: Prayer
   const days = (body as { prayerTime?: unknown } | null)?.prayerTime;
   if (!Array.isArray(days) || days.length !== 1) return null;
   const day = days[0] as Record<string, unknown>;
-  // JAKIM writes months in Malay ("19-Dis-2026"), so compare the day and year only.
-  const [year, , dayOfMonth] = date.split("-");
-  const [jakimDay, , jakimYear] = String(day?.date).split("-");
-  if (jakimDay !== dayOfMonth || jakimYear !== year) return null;
+  // JAKIM uses Malay month abbreviations (and some responses use English).
+  const months = ["jan", "feb", "mac|mar", "apr", "mei|may", "jun", "jul", "ogo|aug", "sep", "okt|oct", "nov", "dis|dec"];
+  const [year, month, dayOfMonth] = date.split("-");
+  const [jakimDay, jakimMonth, jakimYear] = String(day?.date).split("-");
+  if (jakimDay !== dayOfMonth || jakimYear !== year ||
+      !months[Number(month) - 1]?.split("|").includes(jakimMonth?.toLowerCase())) return null;
   return /^((?:[01]\d|2[0-3]):[0-5]\d):\d{2}$/.exec(String(day[prayer]))?.[1] ?? null;
 }
 

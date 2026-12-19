@@ -3,7 +3,7 @@ import { MAX_POSTER_BYTES } from "./image";
 import { findQrPatterns } from "./qr-pattern";
 
 export interface ProtectedPoster {
-  /** Use this file everywhere instead of the original. It is the original when nothing had to be blurred. */
+  /** Use this flattened, metadata-free image everywhere instead of the original. */
   poster: File;
   hasBlurredQr: boolean;
   hasBlurredBankDetails: boolean;
@@ -34,7 +34,7 @@ export async function protectPoster(original: File): Promise<ProtectedPoster> {
   bankDetails.forEach((area) => blurArea(canvas, area));
 
   const hasBlurredBankDetails = bankDetails.length > 0;
-  const poster = hasBlurredQr || hasBlurredBankDetails ? await toFile(canvas, original.name) : original;
+  const poster = await toFile(canvas, original.name);
   return { poster, hasBlurredQr, hasBlurredBankDetails };
 }
 

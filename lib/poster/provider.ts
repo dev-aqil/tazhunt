@@ -53,7 +53,7 @@ function toPosterReading(raw: unknown): PosterReading {
   // Wording such as "15 minit selepas Maghrib" or "Sebelum Isyak" is a different time, so the title must not replace it.
   const hasOtherTime = typeof fields.timeText === "string" && /\d|sebelum|before/i.test(fields.timeText);
   const titlePrayer = prayerFromTitle(suggestion.title);
-  const afterPrayer = suggestion.time ? null : prayerFromTimeText(fields.timeText) ?? (hasOtherTime ? null : titlePrayer);
+  const afterPrayer = suggestion.time ? null : prayerFromTimeText(fields.timeText) ?? (hasOtherTime || cleanText(fields.timeText, MAX_SHORT_TEXT) ? null : titlePrayer);
   return { ...suggestion, venueAddress, isYearAssumed, afterPrayer, isPrayerInTitle: afterPrayer !== null && afterPrayer === titlePrayer };
 }
 
