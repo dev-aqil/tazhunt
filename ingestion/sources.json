@@ -25,6 +25,33 @@
       "notes": "Public OpenGraph metadata only; posterUrl can be reviewed or passed to #6 extraction."
     },
     {
+      "id": "masjid-wilayah-fb-post",
+      "name": "Masjid Wilayah Persekutuan - Rasmi (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://www.facebook.com/share/p/1ABYjWHXo5/?mibextid=wwXIfr",
+      "organizationId": null,
+      "notes": "Public Facebook share link resolved via OpenGraph."
+    },
+    {
+      "id": "mubz-wangsa-maju-fb-post",
+      "name": "Masjid Usamah Bin Zaid, Wangsa Maju (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://www.facebook.com/share/p/1CY7memBsw/?mibextid=wwXIfr",
+      "organizationId": null,
+      "notes": "Public Facebook share link resolved via OpenGraph."
+    },
+    {
+      "id": "masjid-putra-fb-post",
+      "name": "Masjid Putra Putrajaya (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://www.facebook.com/share/p/1Kyf2cMwxf/?mibextid=wwXIfr",
+      "organizationId": null,
+      "notes": "Public Facebook share link resolved via OpenGraph."
+    },
+    {
       "id": "tazhunt-demo-masjid-graph",
       "name": "TazHunt Demo Masjid (official Meta Graph API)",
       "type": "facebook_page",
