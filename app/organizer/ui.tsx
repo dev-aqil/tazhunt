@@ -53,14 +53,22 @@ export function dateParts(iso: string) {
   return { weekday: f({ weekday: "short" }), day: f({ day: "numeric" }), month: f({ month: "short" }), time: f({ hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase() };
 }
 
-export function relativeTime(iso: string) {
-  const mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const h = Math.round(mins / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.round(h / 24);
-  return `${d} day${d > 1 ? "s" : ""} ago`;
+
+/** Plain, absolute time for older users: "today, 10:15 am", "yesterday, 8:00 pm" or "Sat 19 Dec, 8:00 pm". */
+export function whenLabel(iso: string) {
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+  const d = new Date(iso);
+  const time = new Intl.DateTimeFormat("en-MY", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(d).toLowerCase();
+  if (day(d) === day(new Date())) return `today, ${time}`;
+  if (day(d) === day(new Date(Date.now() - 86400000))) return `yesterday, ${time}`;
+  const date = new Intl.DateTimeFormat("en-MY", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d);
+  return `${date}, ${time}`;
+}
+
+/** "Saturday, 20 December 2026" from a YYYY-MM-DD input value (avoids dd/mm vs mm/dd confusion). */
+export function longDate(ymd: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return "";
+  return new Intl.DateTimeFormat("en-MY", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${ymd}T12:00:00+08:00`));
 }
 
 /** Split an ISO timestamp into Malaysia-time date (YYYY-MM-DD) and time (HH:mm) for inputs. */
@@ -77,20 +85,20 @@ export function toInputs(iso: string | null) {
 export function StatusBadge({ event }: { event: TazkirahEvent }) {
   switch (event.status) {
     case "draft":
-      return <span className="org-badge org-badge--draft"><Icon name="edit" size={16} /> Draft · not visible to students</span>;
+      return <span className="org-badge org-badge--draft"><Icon name="edit" size={18} /> Draft: students can&apos;t see this yet</span>;
     case "published":
-      return <span className="org-badge org-badge--waiting"><Icon name="clock" size={16} /> Awaiting confirmation</span>;
+      return <span className="org-badge org-badge--waiting"><Icon name="clock" size={18} /> Not confirmed yet</span>;
     case "changed":
-      return <span className="org-badge org-badge--waiting"><Icon name="alert" size={16} /> Updated · needs reconfirming</span>;
+      return <span className="org-badge org-badge--waiting"><Icon name="alert" size={18} /> Details changed: please confirm again</span>;
     case "confirmed":
       return (
         <span className="org-badge org-badge--ok">
-          <Icon name="checkCircle" size={16} />
-          <span>Confirmed{event.lastConfirmedAt && <small> · {relativeTime(event.lastConfirmedAt)}</small>}</span>
+          <Icon name="checkCircle" size={18} />
+          <span>Confirmed{event.lastConfirmedAt && <small> {whenLabel(event.lastConfirmedAt)}</small>}</span>
         </span>
       );
     case "cancelled":
-      return <span className="org-badge org-badge--cancelled"><Icon name="x" size={16} /> Cancelled</span>;
+      return <span className="org-badge org-badge--cancelled"><Icon name="x" size={18} /> Cancelled</span>;
     case "completed":
       return <span className="org-badge org-badge--draft">Completed</span>;
   }

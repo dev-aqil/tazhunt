@@ -48,7 +48,9 @@ export default function OrganizerDashboard() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 6000);
+    // Older users read more slowly: success stays 12s, errors stay until dismissed.
+    if (toast.kind === "error") return;
+    const t = setTimeout(() => setToast(null), 12000);
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -186,7 +188,7 @@ export default function OrganizerDashboard() {
                   )}
                   {listed && e.status === "confirmed" && (
                     <button type="button" className="org-btn org-btn--secondary" disabled={busy} onClick={() => act(e, "confirm")}>
-                      <Icon name="refresh" /> {busy ? "Confirming…" : "Confirm again"}
+                      <Icon name="refresh" /> {busy ? "Confirming…" : "Confirm it's still on"}
                     </button>
                   )}
                   {(e.status === "draft" || listed) && (

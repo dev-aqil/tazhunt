@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { EventInput, PosterSuggestion, TazkirahEvent, Venue } from "../../lib/contracts";
 import { StoreError, USE_API, createEvent, extractPoster, listVenues, runAction, toIso, updateEvent } from "../../lib/organizer/store";
-import { Icon, StatusBadge, toInputs } from "./ui";
+import { Icon, StatusBadge, longDate, toInputs } from "./ui";
 
 interface Fields {
   title: string;
@@ -190,8 +190,8 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
 
   return (
     <div className="org-form-page">
+      <Link href="/organizer" className="org-back"><Icon name="back" size={22} /> Back to my events</Link>
       <div className="org-page-head">
-        <Link href="/organizer" className="org-icon-btn org-icon-btn--lg" aria-label="Back to dashboard"><Icon name="back" size={24} /></Link>
         <h1>{editing ? "Edit event" : "Create event"}</h1>
         {existing && <StatusBadge event={existing} />}
       </div>
@@ -268,7 +268,7 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
             {field("title", "Title", true, <input {...aria("title")} value={f.title} onChange={set("title")} placeholder="e.g. Kuliah Maghrib" autoComplete="off" />)}
             {field("speaker", "Speaker", false, <input {...aria("speaker")} value={f.speaker} onChange={set("speaker")} placeholder="e.g. Ustaz Mirza bin Ahmad" autoComplete="off" />)}
             <div className="org-row">
-              {field("date", "Date", true, <input type="date" {...aria("date")} value={f.date} onChange={set("date")} />)}
+              {field("date", "Date", true, <input type="date" {...aria("date", true)} value={f.date} onChange={set("date")} />, f.date ? longDate(f.date) : "Tap to pick from the calendar")}
               {field("start", "Starts", true, <input type="time" {...aria("start")} value={f.start} onChange={set("start")} />)}
               {field("end", "Ends", false, <input type="time" {...aria("end")} value={f.end} onChange={set("end")} />)}
             </div>
@@ -310,7 +310,7 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
                 </>
               )}
             </div>
-            {!editing && <p className="org-help">Publishing makes it visible to students as <strong>Awaiting confirmation</strong>. Confirm it closer to the day from your dashboard.</p>}
+            {!editing && <p className="org-help">Publishing makes it visible to students as <strong>Not confirmed yet</strong>. Confirm it closer to the day from your dashboard.</p>}
           </div>
         </form>
       )}
