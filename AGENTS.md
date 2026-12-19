@@ -1,4 +1,4 @@
-﻿# TazHunt project instructions
+# TazHunt project instructions
 
 All contributors and coding agents (Codex, Antigravity, OpenCode, Kiro and others) follow these repository rules. Use GitHub Flow with lightweight BMAD-style planning, implementation and verification. Keep the process proportional to the five-hour hackathon.
 
@@ -58,3 +58,11 @@ Use the existing mobile shell as the baseline for every student-facing screen. T
 - Use DM Sans, ivory #F7F6F0 for the app background, pine #075B50 for primary actions, mint #DDF2E8 for selected surfaces, ink #172F2C for text, muted #576560 for secondary labels and line #E1E0D8 for subtle separators. The broader brand palette also includes emerald #15866A and amber #B76A13.
 - Keep the content area empty in the v1 baseline. Implement individual screens inside this shared content area as issues are assigned, reusing the shell, spacing, colour tokens and navigation.
 - The v1 navbar switches the active tab locally. Screen content, real routing, event data, authentication and backend integration are later implementation tasks. Maintain the shell while adding these capabilities.
+
+## 6. Hackathon delivery and judging
+
+- Read context.md section 11 for the verified submission fields, official judging weights and delivery priorities. The deadline is 3:30 pm MYT on 19 December 2026.
+- Working build (30%) and technical quality (20%) are half the score. Implement and verify assigned features through the actual user journey. Prioritize integration, working controls, meaningful data and clear fallbacks over additional visual polish or stretch features.
+- Protect the core demo: organizer publishes/confirms an event, student discovers it, evaluates confirmation and travel options, and opens directions. Ensure changed or cancelled events are reflected in the student experience.
+- Use the feature freeze target of approximately 2:00 pm MYT to leave time for integration, verification, recording and submission. Coordinate blockers promptly with responsible teammates.
+- The required submission includes project name, track, summary, description, public GitHub repo, tools used and a 2-3 minute public or unlisted YouTube demo. Record actual working behavior and accurately disclose demo data and limitations. Optional proof fields and the full rubric are in context.md.

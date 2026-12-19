@@ -514,7 +514,7 @@ If you are continuing this project:
 | Item | Detail |
 |---|---|
 | Sprint length | **5 hours** |
-| Deliverable focus | **One complete front-end flow, start to finish**. Not a full working app. Labelled demo data is fine. |
+| Deliverable focus | **One working end-to-end flow, start to finish**, connecting the organizer and student through shared data. Labelled demo data is fine. |
 | Feature freeze target | **~2:00 pm MYT** (issue #8) |
 | Submission deadline | **Before 3:30 pm MYT, 19 Dec 2026** (issue #10) |
 | Submission contents | Public GitHub repo (owner authorizes making it public and confirms no secrets), project description, tools used, **2–3 minute YouTube demo video**; live demo URL optional |
@@ -546,3 +546,35 @@ Suggested execution order **[Suggested]:** #1 first (everyone briefly), then #2/
 - **OpenCode CLI** (AI coding agent used by the team): `npm install -g @opencode/cli`. Other agents in use or allowed per `AGENTS.md`: Codex, Antigravity, Kiro.
 - **Git** + **GitHub CLI (`gh`)** for cloning, branching, PRs and pushes; authenticate with `gh auth login` and `gh auth setup-git`. The repo is private until the owner makes it public for submission.
 - Follow `AGENTS.md`: `git fetch origin`, branch per issue (e.g. `feat/3-event-discovery`), PR to `main` with `Closes #<n>`, teammate review, never force-push shared branches, never commit secrets.
+
+## 11. Official submission portal and judging rubric (19 December 2026)
+
+Source: https://build.theconfidentmuslim.app/submit — verified in the signed-in submission form on 19 December 2026. Team: 6ix7even. Submit before 3:30 pm MYT; entries may be updated until the deadline.
+
+### Required entry fields
+
+| Field | Requirement |
+|---|---|
+| Project name | TazHunt |
+| Track | Choose the team's agreed competition track |
+| One-line summary | At least 10 characters |
+| Description | At least 50 characters; explain the product, target users and how it works |
+| GitHub repository | Public at submission |
+| Tools used | List actual tools and services used |
+| Demo video | YouTube, 2-3 minutes, Public or Unlisted |
+
+Optional: live demo URL, Git commit hash, downloadable project copy and its SHA-256 fingerprint. Record the working product, identify who it helps, demonstrate the main task and name the tools used. Check that the video is viewable by judges. The first-round judging focuses on the description, tools and video.
+
+### Published judging weights
+
+| Criterion | Weight |
+|---|---:|
+| Working build | 30% |
+| Technical quality | 20% |
+| Problem and track fit | 20% |
+| Originality | 15% |
+| Submission clarity | 15% |
+
+The working build and technical quality together account for 50%. Prioritize a genuinely usable, integrated prototype: organizer publishes or confirms an event, student finds it, checks its status, compares available travel options and opens directions. Test actual interactions and shared data, including dashboard changes appearing in the student interface. Seeded data and demo limitations must be clear. Preserve enough time to fix integration bugs, record the demo and submit. Stretch rewards must not delay the core flow.
+
+Finalists present for 4 minutes followed by 2 minutes of Q&A. See the official schedule at https://theconfidentmuslim.app/events/hackathon-2026.
