@@ -4,7 +4,7 @@
 >
 > **Project:** TazHunt (Tazkirah Hunter) — a student-first Islamic event discovery and travel-planning platform.
 >
-> **Repository state at time of writing:** cloned from `https://github.com/dev-aqil/tazhunt.git`; `main` contains only `LICENSE`. No application code exists yet. This document is the first product spec in the repo.
+> **Repository state (updated 19 Dec 2026):** `https://github.com/dev-aqil/tazhunt.git`, branch `main`, contains `LICENSE` (PolyForm Strict 1.0.0), `AGENTS.md` (shared contributor/agent workflow) and this `context.md`. No application code exists yet. Work is tracked in GitHub issues #1–#11. See **§10 Hackathon sprint plan**.
 >
 > **Source discussion dates:** 18–19 December 2026. Competitor review in the discussion was based on publicly visible descriptions on 18 December 2026, not hands-on testing of every product.
 
@@ -43,7 +43,7 @@ The owner started with three problems:
 
 1. **Lack of a centralized platform** — no official place where upcoming lectures are broadcast or published; announcements are scattered across WhatsApp groups, Instagram, Facebook, posters and university channels.
 2. **Logistical hurdles** — attendees, especially students with limited transport, struggle to plan time and travel in advance.
-3. **Loss of in-person blessings** — online lectures are convenient but miss the specific spiritual value of physically gathering (congregational prayer, community, seeking knowledge together).
+3. **Loss of in-person blessings** — online lectures are convenient but miss the specific spiritual value of physically gathering (congregational prayer, community, seeking knowledge together). The owner's original wording cited: angels surrounding and praying for attendees, gatherings of knowledge being like gardens of Paradise, forgiveness of sins, and the reward of congregational prayer.
 
 > **Handling rule [Suggested, adopted as framing caution]:** Encourage physical participation without implying online learning is worthless, and do not promise specific spiritual rewards per event unless accurately sourced.
 
@@ -95,6 +95,8 @@ Challenge statement for the pitch: **the real opportunity is turning a student's
 ### 3.4 Competitor context [Context — not decisions]
 
 Reviewed platforms: **ilmu360°**, **Jelajah Masjid**, **Dzikir App**, **CariMasjid**, **Tanzeem**, **Masjid Kita**.
+
+Reference links shared by the owner: Jelajah Masjid map, https://jelajahmasjid.com/en/map#@-0.7323,114.7688,4.78z, and ilmu360°, https://ilmu360.com/. These are for reference and inspiration only; no data reuse has been agreed.
 
 Key takeaways from that review:
 
@@ -221,6 +223,8 @@ All five modes remain part of the product vision; motorcycle, cycling and transi
 
 Livestreaming, community reviews/social feeds, paid registration, ticketing/QR check-in, private speaker booking, complex mosque administration, advanced organizer analytics, continuous background location tracking, and making JAKIM/JAWI partnerships a launch requirement.
 
+> **Update (19 Dec 2026):** Issue #11 adds a **stretch** prototype for attendance milestones and sponsored meal coupons. It needs an explicit *demo* attendance-verification mechanism, which partly overlaps "QR check-in" above. It stays a stretch goal only and must not delay the P0 flow (see §10).
+
 ---
 
 ## 5. User flows and expected behaviour
@@ -346,6 +350,8 @@ Example test case: *Given a student has selected a university as anchor, when th
 
 ### 5.6 Hackathon demonstration [Direction]
 
+> **Sprint guidance from the team lead (19 Dec 2026, 1:08 am) [Confirmed]:** "The focus is not a full working app, but a complete flow from start to finish, front end, just one flow." Prioritise one polished, clickable end-to-end journey over breadth. The issue board (#8) still describes an organizer → student loop on shared data. **[Open]** Should the single flow be student-only on mock data, or the minimal organizer publish/confirm → student discover/save loop below?
+
 1. **Organizer:** logs into dashboard, publishes Kuliah Maghrib, selects a mosque location, confirms the event.
 2. **Student:** opens app, selects campus as discovery location.
 3. **Discovery:** searches within 5 km and finds the newly published tazkirah.
@@ -427,13 +433,14 @@ PRD, UI/UX screen specification, technical architecture. This `context.md` is th
 |---|---|---|
 | Organizer-submitted events | **Core plan** | Mosque committees, university societies, independent organizers; requires verification and permissions |
 | Seeded demo events | **Confirmed for hackathon** | 1 campus area, ~3–5 mosques/surau, ~8 events with mixed statuses; clearly labelled as demo data |
-| Community event submission with moderation | **[Suggested]** | ilmu360°-style poster submission / AI extraction was noted as a competitor idea; not adopted yet |
+| Community event submission with moderation | **[Suggested]** | Community (non-organizer) poster submission not adopted yet |
+| AI poster extraction (organizer side) | **P0 issue #6** | Organizer uploads a poster → AI suggests title/speaker/date-time/venue → organizer reviews and publishes; uncertain fields stay editable and are never fabricated; manual entry is the fallback. **[Open]** AI provider and access to be confirmed during the sprint |
 | Maps / routing provider | **Needed** | Walking + driving for P0; transit/cycling/motorcycle later; verify Malaysian coverage; no invented ETAs |
 | External navigation app | **P0 fallback** | Open directions when in-app routing is unavailable |
 | Push notifications | **P1** | Status changes, reminders; avoid notification spam |
 | Calendar integration | **P1** | Optional add-to-calendar for saved events |
 | Livestreaming | **Deferred** | Needs extra infrastructure |
-| Religious authorities (JAKIM/JAWI etc.) | **Long-term only** | Opportunity, not a launch dependency |
+| Religious authorities (JAKIM/JAWI etc.) | **Long-term only** | Opportunity, not a launch dependency. Owner's notes name JAKIM, JAWI and the Minister of Religious Affairs, positioning TazHunt as a modern alternative to banners and mosque loudspeakers |
 | Competitor sites (ilmu360°, Jelajah Masjid, Dzikir App, CariMasjid, Tanzeem, Masjid Kita) | **Reference only** | Used for positioning research; no scraping or data reuse decided |
 
 No decision has been made to scrape competitor event data. The primary source of truth should be verified organizers, with admin moderation.
@@ -456,6 +463,8 @@ No decision has been made to scrape competitor event data. The primary source of
 10. Privacy: on-demand location only; no background tracking; saving ≠ booking.
 11. Trust: separate organizer verification from event confirmation; show last-confirmed time; cancellation overrides.
 12. Design: turquoise→green palette, TGV/Trip.com-inspired UX, "Find Nearby" naming.
+13. Hackathon format: **5-hour sprint**; deliverable is **one complete front-end flow from start to finish**, not a full working app (§10).
+14. Work is distributed through GitHub issues #1–#11, following the GitHub Flow in `AGENTS.md` (one branch per issue, then a PR to `main` with teammate review).
 
 ### 8.2 Constraints
 
@@ -477,8 +486,12 @@ No decision has been made to scrape competitor event data. The primary source of
 7. Concrete data model/schema and API contracts.
 8. How to validate the problem with real students and organizers before/after the hackathon.
 9. Long-term business/sustainability model (suggested: free for students and mosques initially; partnerships later).
-10. Whether to adopt the **[Suggested]** extras: Tazkirah Journal, route-aware nearby notifications, "travel-friendly events" sorting, attendance analytics, poster/AI event extraction, community feedback.
+10. Whether to adopt the **[Suggested]** extras: Tazkirah Journal, route-aware nearby notifications ("while commuting" alerts within 1/3/5/10 km from the original concept), "travel-friendly events" sorting, attendance analytics, community feedback. (Organizer-side poster/AI extraction is now tracked as P0 issue #6.)
 11. Final approval of tagline and visual sample (sample image not available in the source discussion).
+12. Exact shape of the single front-end demo flow for the 5-hour sprint (see §5.6 and §10).
+13. Final stack: issue #1 prefers a **mobile-first PWA + responsive organizer dashboard + one backend**, pending team confirmation.
+14. Attendance-reward verification mechanism and sponsor model for stretch issue #11 (demo only).
+15. Issue owners: none of issues #1–#11 had assignees at the time of writing.
 
 ---
 
@@ -490,3 +503,46 @@ If you are continuing this project:
 - **Do** implement the smallest credible loop: event model → organizer publish/confirm → app nearby discovery → details with status → route options/external directions → save → status update.
 - Preserve the status rules and privacy constraints in §5.3–5.4 and §6.4; they are the product's trust foundation.
 - Treat everything marked **[Suggested]** or **[Open]** as needing owner confirmation before implementation.
+- For the hackathon day plan, issue map, timings and team tooling, see **§10**.
+
+---
+
+## 10. Hackathon sprint plan (19 December 2026)
+
+### 10.1 Format and deadlines [Confirmed]
+
+| Item | Detail |
+|---|---|
+| Sprint length | **5 hours** |
+| Deliverable focus | **One complete front-end flow, start to finish**. Not a full working app. Labelled demo data is fine. |
+| Feature freeze target | **~2:00 pm MYT** (issue #8) |
+| Submission deadline | **Before 3:30 pm MYT, 19 Dec 2026** (issue #10) |
+| Submission contents | Public GitHub repo (owner authorizes making it public and confirms no secrets), project description, tools used, **2–3 minute YouTube demo video**; live demo URL optional |
+| Organizer instructions | https://theconfidentmuslim.app/events/hackathon-2026 |
+| Finalist round | 4-minute presentation + 2-minute Q&A (issue #9) |
+
+### 10.2 Issue map [Confirmed: issues exist on GitHub, all unassigned at time of writing]
+
+| # | Title | Priority | Key scope / acceptance | Depends on |
+|---|---|---|---|---|
+| 1 | Project foundation and shared contracts | **P0 · First** | Agree stack, repo structure, local dev commands, env var names, event schema/statuses/API contract; team can run project locally. Preference: **mobile-first PWA + responsive organizer dashboard + one backend**, pending team confirmation | — |
+| 2 | Shared design system and UI components | P0 | Turquoise/emerald tokens, typography, controls, event cards, confirmation states, accessible touch targets for both surfaces | #1 |
+| 3 | Student event discovery and details | P0 | Home, Find Nearby, map/list, event details; campus/current-location anchor with manual fallback; radius filters; status + last update; location-denied/empty states; save → My Events | #1, #2, #7 |
+| 4 | Travel planning and navigation | P0 | Walking + driving routes/ETAs when supported; cycling/motorcycle/transit only if coverage and time allow; clear fallback; no invented ETAs; open in map app | #1, #3, #7 |
+| 5 | Mosque organizer dashboard and event management | P0 | Simple responsive UI (older/less technical staff, large controls): create/edit, venue, publish, reconfirm (timestamp), cancel (takes precedence); AI prefill when ready | #1, #2, #7 |
+| 6 | AI poster extraction and review | P0 | Poster → editable suggested fields; never fabricate missing values; explicit human review before publishing; manual fallback if AI is unavailable | #1, #5, #7 |
+| 7 | Backend, database and demo event data | P0 | One shared data source/API for both surfaces; minimal organizer permissions; saved events; seed **3–5 venues, ~8 events with mixed states** near one campus; secrets out of Git; invalid-input handling | #1 |
+| 8 | End-to-end integration and testing | P0 · Shared | Test demo journey: organizer poster/manual → publish → confirm; student find → save → navigate; changed/cancelled status visible. Verify fallbacks and cancellation precedence | #1–#7 |
+| 9 | Create demo video and finalist pitch | P0 · Shared | 2–3 min video with real product footage (AI-assisted production optional); pitch covers target users, travel planning, event freshness; prep answers on competitors, event supply, feasibility | #8 |
+| 10 | Final hackathon submission | P0 · Shared | See §10.1 | #8, #9 |
+| 11 | Student attendance rewards and sponsored meal coupons | **Stretch** | Milestones (e.g. 10 tazkirah attended), sample sponsored meal coupon/local-shop discount funded as infaq/sedekah (optionally anonymous); explicit demo verification (saving ≠ attendance); no real sponsors/transactions claimed | #3, #7, #8 |
+
+Suggested execution order **[Suggested]:** #1 first (everyone briefly), then #2/#7 in parallel, then #3/#4/#5 in parallel, then #6, then #8 → #9 → #10. #11 only if the core flow is finished.
+
+### 10.3 Team tooling and setup [Confirmed as shared by the team]
+
+- **Node.js** LTS from https://nodejs.org/en/download (check with `where.exe node` and `where.exe npm`).
+- On Windows PowerShell, allow npm global scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+- **OpenCode CLI** (AI coding agent used by the team): `npm install -g @opencode/cli`. Other agents in use or allowed per `AGENTS.md`: Codex, Antigravity, Kiro.
+- **Git** + **GitHub CLI (`gh`)** for cloning, branching, PRs and pushes; authenticate with `gh auth login` and `gh auth setup-git`. The repo is private until the owner makes it public for submission.
+- Follow `AGENTS.md`: `git fetch origin`, branch per issue (e.g. `feat/3-event-discovery`), PR to `main` with `Closes #<n>`, teammate review, never force-push shared branches, never commit secrets.
