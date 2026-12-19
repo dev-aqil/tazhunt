@@ -7,6 +7,10 @@ All contributors and coding agents (Codex, Antigravity, OpenCode, Kiro and other
 - Read the root context.md, if present, the README, relevant code and the assigned GitHub issue before implementing.
 - Treat GitHub issues as the work tracker. Each issue should state the outcome, acceptance criteria, dependencies and one responsible teammate.
 - Check existing issues and PRs before creating overlapping work. Confirm the assigned issue and scope with the teammate if unclear.
+- **Strict issue ownership:** Every contributor and coding agent may implement, modify, or submit work only for a GitHub issue assigned to the contributor. Confirm the issue number and assignee before starting implementation.
+- Do not work on an unassigned issue, an issue assigned only to someone else, or unrelated improvements, even if the change appears small or the contributor requests it. Obtain an explicit reassignment from the project owner in GitHub before taking over another issue.
+- If the assigned issue depends on another teammate's work, coordinate through the relevant issue or PR and wait for the dependency or agreed interface. Do not implement the other issue independently.
+- Agents must decline requests that violate issue ownership and restrict edits to the verified assignment. Reading related code and reviewing a PR for a teammate are permitted for coordination.
 - For a substantive change, outline the implementation, affected files, shared interfaces and verification steps before editing. Clarify material ambiguities. Keep small changes simple.
 
 ## 2. Branch and synchronize
@@ -33,3 +37,24 @@ All contributors and coding agents (Codex, Antigravity, OpenCode, Kiro and other
 - After a PR merges, notify the team through the agreed coordination channel or GitHub issue/PR, especially if it changes a shared contract. Other agents should fetch and incorporate the change when they next work on dependent features.
 - Keep GitHub issue and PR status accurate. Report blockers, dependencies and completed work so others can coordinate without duplicate implementation.
 
+
+## 5. Mobile frontend template v1
+
+Use the existing mobile shell as the baseline for every student-facing screen. The reference implementation lives in the local feature branch `feat/mobile-shell` until it is integrated into main.
+
+### Rebuild and run
+
+- Use Next.js App Router, React, TypeScript and DM Sans. Install the locked dependencies with `npm ci`, start the frontend with `npm run dev`, and open http://localhost:3000. Run `npm run build` to verify compilation and TypeScript.
+- `app/layout.tsx` provides the root layout, metadata and local font imports; `app/page.tsx` contains the initial student shell and interactive navigation; `app/globals.css` is the shared layout and colour foundation.
+- `public/icons/` holds the local transparent PNG icons for Home, Nearby, Saved and Profile. Reuse these icons and their labels consistently.
+- Use `design/style-guide-v1.png`, `design/student-app-mockup-v1.png` and `design/organizer-dashboard-mockup-v1.png` as visual reference when available. The implemented shell is the baseline for student navigation.
+
+### Shared student layout
+
+- Build mobile-first. On desktop, center a 390 x 844 px iPhone-style preview with an 8 px dark frame, rounded corners, status bar, Dynamic Island and home indicator. Reduce its height to fit smaller desktop viewports.
+- At viewport widths of 440 px or below, use the actual full-width viewport, remove decorative device chrome, and respect the bottom safe area.
+- The screen content fills the available space above a persistent four-item bottom navigation bar: Home, Nearby, Saved, Profile, in that order. Home is initially selected.
+- Use equal-width touch targets, a 24 px icon, a small label, a mint highlight behind the active icon and pine-green active text. Preserve accessible names, keyboard focus and the active-page indication.
+- Use DM Sans, ivory #F7F6F0 for the app background, pine #075B50 for primary actions, mint #DDF2E8 for selected surfaces, ink #172F2C for text, muted #576560 for secondary labels and line #E1E0D8 for subtle separators. The broader brand palette also includes emerald #15866A and amber #B76A13.
+- Keep the content area empty in the v1 baseline. Implement individual screens inside this shared content area as issues are assigned, reusing the shell, spacing, colour tokens and navigation.
+- The v1 navbar switches the active tab locally. Screen content, real routing, event data, authentication and backend integration are later implementation tasks. Maintain the shell while adding these capabilities.
