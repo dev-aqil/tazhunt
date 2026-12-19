@@ -66,7 +66,7 @@ export default function ProfileRewards({ onFindNearby }: { onFindNearby: () => v
       coupons.unshift({ id: `c${Date.now()}`, title: "Sponsored nasi lemak meal", icon: "🍛", code: `TAZ-NL-${Math.floor(1000 + Math.random() * 9000)}`, used: false, sponsor: "Anonymous community donor" });
       setMsg("Alhamdulillah! You unlocked a sponsored meal coupon.");
     } else {
-      setMsg(`Attendance recorded (demo). ${GOAL - (attended % GOAL)} more to unlock a meal.`);
+      setMsg(`Attendance recorded on this device. ${GOAL - (attended % GOAL)} more to unlock a meal.`);
     }
     save({ ...s, attended, week, coupons });
   }
@@ -111,11 +111,11 @@ export default function ProfileRewards({ onFindNearby }: { onFindNearby: () => v
               {Array.from({ length: GOAL }, (_, i) => <span key={i} className={i < progress ? "is-on" : ""} />)}
             </div>
             <p className="rw-unlock">🎁 {remaining} more event{remaining > 1 ? "s" : ""} to unlock</p>
-            <p className="rw-sponsor">Sponsored by an anonymous community donor (infaq/sedekah)</p>
+            <p className="rw-sponsor">Community funding through infaq/sedekah</p>
           </div>
         </div>
         <button type="button" className="student-button" onClick={onFindNearby}>Find nearby events</button>
-        <button type="button" className="student-button secondary" onClick={checkIn}>Check in at today&apos;s event (demo)</button>
+        <button type="button" className="student-button secondary" onClick={checkIn}>Check in at today&apos;s event</button>
         {msg && <p className="rw-msg" role="status">{msg}</p>}
       </div>
 
@@ -132,16 +132,16 @@ export default function ProfileRewards({ onFindNearby }: { onFindNearby: () => v
         </div>
       ))}
 
-      <p className="rw-disclaimer">Demo rewards: example progress and coupons only. No real sponsors, payments or guaranteed rewards.</p>
+      <p className="rw-disclaimer">Attendance and coupons are stored on this device. Coupon redemption is currently unavailable.</p>
 
       {open && (
         <div className="rw-modal" role="dialog" aria-modal="true" aria-labelledby="rw-modal-title" onClick={() => setOpen(null)}>
           <div className="rw-modal__box" onClick={(e) => e.stopPropagation()}>
             <div className="rw-modal__icon" aria-hidden="true">{open.icon}</div>
             <h3 id="rw-modal-title">{open.title}</h3>
-            <p className="student-muted">Show this code at the counter.</p>
+            <p className="student-muted">Your coupon code</p>
             <p className={`rw-code${open.used ? " is-used" : ""}`}>{open.code}</p>
-            <p className="rw-sponsor">Sponsor: {open.sponsor}</p>
+            <p className="rw-sponsor">Funding category: {open.sponsor.replace(/\s*\(example\)/gi, "")}</p>
             {open.used ? (
               <p className="rw-state is-used">Already used</p>
             ) : (
