@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="TazHunt icon">
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E8B62"/>
+      <stop offset="1" stop-color="#0F5A3C"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E2BE5C"/>
+      <stop offset="1" stop-color="#C29A35"/>
+    </linearGradient>
+    <path id="star" d="M256 45 L305.8 94.9 L376.2 94.8 L376.1 165.2 L426 215 L376.1 264.8 L376.2 335.2 L305.8 335.1 L256 385 L206.2 335.1 L135.8 335.2 L135.9 264.8 L86 215 L135.9 165.2 L135.8 94.8 L206.2 94.9 Z"/>
+  </defs>
+
+  <!-- Background (remove this rect for a transparent icon) -->
+  <rect width="512" height="512" rx="96" fill="#F4F7F5"/>
+
+  <!-- Eight-point star frame -->
+  <use href="#star" fill="url(#green)"/>
+  <!-- Facets -->
+  <polygon points="256,45 305.8,94.9 256,118" fill="#FFFFFF" opacity=".22"/>
+  <polygon points="376.2,94.8 376.1,165.2 335,135" fill="#FFFFFF" opacity=".28"/>
+  <polygon points="426,215 376.1,264.8 360,215" fill="#FFFFFF" opacity=".18"/>
+  <polygon points="86,215 135.9,165.2 152,215" fill="#0A4A31" opacity=".45"/>
+  <polygon points="135.8,94.8 206.2,94.9 160,130" fill="#0A4A31" opacity=".35"/>
+  <use href="#star" fill="#FFFFFF" transform="translate(256 215) scale(.8) translate(-256 -215)"/>
+
+  <!-- Gold square frame -->
+  <rect x="166" y="125" width="180" height="180" fill="url(#gold)"/>
+  <!-- Arch opening -->
+  <path d="M184 305 V185 C184 162 204 151 225 151 C240 151 250 142 256 132 C262 142 272 151 287 151 C308 151 328 162 328 185 V305 Z" fill="#FFFFFF"/>
+  <!-- Translucent light sweep -->
+  <polygon points="256,45 426,215 376,265 300,120" fill="#FFFFFF" opacity=".18"/>
+
+  <!-- Mosque dome & towers -->
+  <path d="M256 163 C262 180 297 195 297 232 V305 H215 V232 C215 195 250 180 256 163 Z" fill="url(#green)"/>
+  <rect x="202" y="258" width="16" height="47" fill="#14684A"/>
+  <rect x="294" y="258" width="16" height="47" fill="#14684A"/>
+  <!-- Gold arrow / mihrab -->
+  <path d="M256 228 L284 300 H228 Z" fill="url(#gold)"/>
+  <path d="M256 228 L284 300 H256 Z" fill="#B88E2C" opacity=".55"/>
+
+  <!-- Open book -->
+  <path d="M256 326 C215 296 165 290 106 296 L114 360 C170 354 215 366 256 400 C297 366 342 354 398 360 L406 296 C347 290 297 296 256 326 Z" fill="#F4F7F5"/>
+  <path d="M256 337 C215 307 165 300 118 306 L126 322 C172 318 218 328 256 352 Z" fill="url(#gold)"/>
+  <path d="M256 337 C297 307 347 300 394 306 L386 322 C340 318 294 328 256 352 Z" fill="#D4AE48"/>
+  <path d="M256 356 C215 331 165 325 112 331 L120 353 C170 348 215 360 256 392 Z" fill="url(#green)"/>
+  <path d="M256 356 C297 331 347 325 400 331 L392 353 C342 348 297 360 256 392 Z" fill="#0F5A3C"/>
+</svg>

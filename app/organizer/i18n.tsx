@@ -13,6 +13,16 @@ const en = {
   textNormal: "Normal text",
   textLarge: "Large text",
   textXL: "Extra large text",
+  theme: "Appearance",
+  lightMode: "Light mode",
+  darkMode: "Dark mode",
+  yourEvents: "Your events",
+  statUpcoming: "Upcoming",
+  statPending: "Need confirming",
+  statDrafts: "Drafts",
+  statCancelled: "Cancelled",
+  needsAction: "Needs action",
+  allConfirmed: "All confirmed",
   demoNote: "Demo data: these events are examples, saved in this browser only.",
   resetDemo: "Reset demo",
   demoReset: "Demo data reset.",
@@ -167,6 +177,16 @@ const ms: Dict = {
   textNormal: "Teks biasa",
   textLarge: "Teks besar",
   textXL: "Teks sangat besar",
+  theme: "Paparan",
+  lightMode: "Mod cerah",
+  darkMode: "Mod gelap",
+  yourEvents: "Acara anda",
+  statUpcoming: "Akan datang",
+  statPending: "Perlu disahkan",
+  statDrafts: "Draf",
+  statCancelled: "Dibatalkan",
+  needsAction: "Perlu tindakan",
+  allConfirmed: "Semua disahkan",
   demoNote: "Data demo: acara ini contoh sahaja, disimpan dalam pelayar ini sahaja.",
   resetDemo: "Set semula demo",
   demoReset: "Data demo telah ditetapkan semula.",
@@ -311,20 +331,25 @@ const ms: Dict = {
 const dicts: Record<Lang, Dict> = { en, ms };
 const KEY = "tazhunt.lang";
 const SCALE_KEY = "tazhunt.textScale";
+const THEME_KEY = "tazhunt.theme";
+export type Theme = "light" | "dark";
 export const SCALES = [1, 1.15, 1.3] as const;
 export type Scale = (typeof SCALES)[number];
 
-const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void; scale: Scale; setScale: (s: Scale) => void }>({
+const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void; scale: Scale; setScale: (s: Scale) => void; theme: Theme; setTheme: (t: Theme) => void }>({
   lang: "en",
   t: en,
   setLang: () => {},
   scale: 1,
   setScale: () => {},
+  theme: "light",
+  setTheme: () => {},
 });
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   const [scale, setScaleState] = useState<Scale>(1);
+  const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
     const saved = window.localStorage.getItem(KEY);
@@ -332,6 +357,9 @@ export function LangProvider({ children }: { children: ReactNode }) {
     else if (navigator.language?.toLowerCase().startsWith("ms")) setLangState("ms");
     const s = Number(window.localStorage.getItem(SCALE_KEY));
     if ((SCALES as readonly number[]).includes(s)) setScaleState(s as Scale);
+    const th = window.localStorage.getItem(THEME_KEY);
+    if (th === "light" || th === "dark") setThemeState(th);
+    else if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) setThemeState("dark");
   }, []);
 
   useEffect(() => {
@@ -346,10 +374,14 @@ export function LangProvider({ children }: { children: ReactNode }) {
     setScaleState(s);
     window.localStorage.setItem(SCALE_KEY, String(s));
   };
+  const setTheme = (th: Theme) => {
+    setThemeState(th);
+    window.localStorage.setItem(THEME_KEY, th);
+  };
 
   return (
-    <Ctx.Provider value={{ lang, t: dicts[lang], setLang, scale, setScale }}>
-      <div className="org" style={{ "--org-scale": scale } as React.CSSProperties}>{children}</div>
+    <Ctx.Provider value={{ lang, t: dicts[lang], setLang, scale, setScale, theme, setTheme }}>
+      <div className="org" data-theme={theme} style={{ "--org-scale": scale } as React.CSSProperties}>{children}</div>
     </Ctx.Provider>
   );
 }
@@ -377,6 +409,20 @@ export function TextSizeSwitch() {
           A
         </button>
       ))}
+    </div>
+  );
+}
+
+export function ThemeSwitch() {
+  const { t, theme, setTheme } = useLang();
+  return (
+    <div className="org-lang org-theme" role="group" aria-label={t.theme}>
+      <button type="button" aria-pressed={theme === "light"} aria-label={t.lightMode} title={t.lightMode} onClick={() => setTheme("light")}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+      </button>
+      <button type="button" aria-pressed={theme === "dark"} aria-label={t.darkMode} title={t.darkMode} onClick={() => setTheme("dark")}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+      </button>
     </div>
   );
 }

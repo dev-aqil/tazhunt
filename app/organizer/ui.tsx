@@ -37,13 +37,8 @@ export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: num
 }
 
 export function Logo() {
-  return (
-    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M20 3a10 10 0 0 0-10 10c0 7 10 15 10 15s10-8 10-15A10 10 0 0 0 20 3z" fill="var(--org-pine)" />
-      <circle cx="20" cy="13" r="4" fill="#fff" />
-      <path d="M4 26c6-2 11-1 16 3 5-4 10-5 16-3v8c-6-2-11-1-16 3-5-4-10-5-16-3z" fill="none" stroke="var(--org-pine)" strokeWidth="2.6" strokeLinejoin="round" />
-    </svg>
-  );
+  // Official TazHunt icon (public/brand). Decorative here: the brand link has its own label.
+  return <img src="/brand/tazhunt-icon.svg" alt="" width={38} height={38} className="org-logo" />;
 }
 
 // ---------- Formatting (always Malaysia time) ----------
