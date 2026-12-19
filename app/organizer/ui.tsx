@@ -1,0 +1,97 @@
+"use client";
+
+import type { ReactNode } from "react";
+import type { TazkirahEvent } from "../../lib/contracts";
+
+const TZ = "Asia/Kuala_Lumpur";
+
+// ---------- Icons (inline, no dependency) ----------
+
+const paths: Record<string, ReactNode> = {
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
+  pin: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  checkCircle: <><circle cx="12" cy="12" r="9" /><path d="M8 12.5l3 3 5-6" /></>,
+  edit: <><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M14 6l4 4" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  x: <path d="M6 6l12 12M18 6L6 18" />,
+  upload: <><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></>,
+  back: <path d="M15 5l-7 7 7 7" />,
+  send: <><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4 18-7z" /></>,
+  save: <><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M7 3v5h8V3M7 21v-7h10v7" /></>,
+  shield: <><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
+  alert: <><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></>,
+  refresh: <><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></>,
+  scan: <><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><path d="M8 12h8" /></>,
+};
+
+export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {paths[name]}
+    </svg>
+  );
+}
+
+export function Logo() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 3a10 10 0 0 0-10 10c0 7 10 15 10 15s10-8 10-15A10 10 0 0 0 20 3z" fill="var(--org-pine)" />
+      <circle cx="20" cy="13" r="4" fill="#fff" />
+      <path d="M4 26c6-2 11-1 16 3 5-4 10-5 16-3v8c-6-2-11-1-16 3-5-4-10-5-16-3z" fill="none" stroke="var(--org-pine)" strokeWidth="2.6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// ---------- Formatting (always Malaysia time) ----------
+
+export function dateParts(iso: string) {
+  const d = new Date(iso);
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-MY", { timeZone: TZ, ...o }).format(d);
+  return { weekday: f({ weekday: "short" }), day: f({ day: "numeric" }), month: f({ month: "short" }), time: f({ hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase() };
+}
+
+export function relativeTime(iso: string) {
+  const mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.round(mins / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.round(h / 24);
+  return `${d} day${d > 1 ? "s" : ""} ago`;
+}
+
+/** Split an ISO timestamp into Malaysia-time date (YYYY-MM-DD) and time (HH:mm) for inputs. */
+export function toInputs(iso: string | null) {
+  if (!iso) return { date: "", time: "" };
+  const d = new Date(iso);
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+  return { date, time };
+}
+
+// ---------- Status badge ----------
+
+export function StatusBadge({ event }: { event: TazkirahEvent }) {
+  switch (event.status) {
+    case "draft":
+      return <span className="org-badge org-badge--draft"><Icon name="edit" size={16} /> Draft · not visible to students</span>;
+    case "published":
+      return <span className="org-badge org-badge--waiting"><Icon name="clock" size={16} /> Awaiting confirmation</span>;
+    case "changed":
+      return <span className="org-badge org-badge--waiting"><Icon name="alert" size={16} /> Updated · needs reconfirming</span>;
+    case "confirmed":
+      return (
+        <span className="org-badge org-badge--ok">
+          <Icon name="checkCircle" size={16} />
+          <span>Confirmed{event.lastConfirmedAt && <small> · {relativeTime(event.lastConfirmedAt)}</small>}</span>
+        </span>
+      );
+    case "cancelled":
+      return <span className="org-badge org-badge--cancelled"><Icon name="x" size={16} /> Cancelled</span>;
+    case "completed":
+      return <span className="org-badge org-badge--draft">Completed</span>;
+  }
+}
