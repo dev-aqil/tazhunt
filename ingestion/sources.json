@@ -14,6 +14,16 @@
       "notes": "Reads public https://t.me/s/infomaulid HTML (no login, no API key). Posts enter as draft for review."
     },
     {
+      "id": "telegram-sunnahlive",
+      "name": "Sunnah Live (public Telegram channel)",
+      "type": "telegram_public",
+      "enabled": true,
+      "channel": "sunnahlive",
+      "keywords": ["kuliah", "tazkirah", "ceramah", "majlis", "kelas", "daurah", "diskusi", "wacana", "tafsir", "forum", "bengkel", "dhuha", "maghrib", "subuh", "isyak"],
+      "organizationId": null,
+      "notes": "Reads public https://t.me/s/sunnahlive HTML with event keyword filtering (drops promo posts)."
+    },
+    {
       "id": "mssaas-official-wp",
       "name": "Masjid Sultan Salahuddin Abdul Aziz Shah (official WordPress API)",
       "type": "wordpress_json",
