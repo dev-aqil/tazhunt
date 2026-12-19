@@ -1,0 +1,46 @@
+/* Profile rewards (issue #11 demo). Uses the student tokens: --pine, --mint, --ink, --muted, --line. */
+.rw { margin: 4px 0 16px; }
+.rw h2 { font-size: 20px; margin: 0 0 10px; }
+.rw-h { margin-top: 22px !important; }
+.rw-attend { background: var(--mint); border-radius: 18px; padding: 14px; }
+.rw-stats { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; }
+.rw-stat { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: #fff; color: var(--ink); min-width: 0; }
+.rw-stat--main { background: var(--pine); color: #fff; }
+.rw-stat__icon { font-size: 22px; line-height: 1; }
+.rw-stat strong { display: block; font-size: 22px; line-height: 1.1; }
+.rw-stat small { display: block; font-size: 12px; opacity: .9; }
+.rw-week { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 10px 0 0; padding: 8px 4px; background: rgba(255,255,255,.55); border-radius: 12px; }
+.rw-week li { display: grid; justify-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
+.rw-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #9aa7a3; color: #fff; font-size: 13px; font-weight: 700; }
+.rw-dot.is-on { background: var(--pine); border-color: var(--pine); }
+
+.rw-card { margin-top: 12px; padding: 12px; border: 1px solid var(--line); background: #fff; border-radius: 16px; }
+.rw-goal { display: flex; gap: 12px; }
+.rw-goal__img, .rw-coupon__img { flex: none; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(150deg, #fbe9ca, #f3d9a4); }
+.rw-goal__img { width: 76px; height: 92px; font-size: 40px; }
+.rw-goal__body { min-width: 0; flex: 1; }
+.rw-goal__body h3 { margin: 0 0 2px !important; font-size: 16px; }
+.student-scroll .rw-goal__count { font-weight: 700; font-size: 13px; margin: 0 0 6px; }
+.rw-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.rw-bar span { height: 14px; border-radius: 4px; background: #ecebe5; border: 1px solid var(--line); }
+.rw-bar span.is-on { background: var(--pine); border-color: var(--pine); }
+.student-scroll .rw-unlock { display: inline-block; margin: 8px 0 4px; padding: 5px 9px; border-radius: 9px; background: #fbe9ca; color: #7a4a0e; font-weight: 700; font-size: 13px; }
+.student-scroll .rw-sponsor { font-size: 12px; font-style: italic; color: var(--muted); margin: 2px 0 0; }
+.student-scroll .rw-msg { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--mint); color: var(--pine); font-weight: 600; }
+
+.rw-coupon { display: flex; align-items: center; gap: 10px; padding: 10px; margin: 8px 0; border: 1px solid var(--line); background: #fff; border-radius: 14px; }
+.rw-coupon__img { width: 56px; height: 56px; font-size: 28px; }
+.rw-coupon__body { flex: 1; min-width: 0; }
+.rw-coupon__body h3 { margin: 0 0 4px !important; font-size: 15px; overflow-wrap: anywhere; }
+.rw-state { display: inline-block; padding: 3px 8px; border-radius: 8px; background: var(--mint); color: var(--pine); font-size: 12px; font-weight: 700; }
+.rw-state.is-used { background: #eee; color: #555; }
+.rw-view { flex: none; min-height: 44px; padding: 0 12px; border-radius: 11px; border: 1.5px solid var(--pine); background: #fff; color: var(--pine); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.rw-view:hover { background: var(--mint); }
+.student-scroll .rw-disclaimer { margin-top: 10px; font-size: 11px; color: var(--muted); }
+
+.rw-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(23, 47, 44, .5); }
+.rw-modal__box { width: min(100%, 340px); padding: 18px; border-radius: 18px; background: #fff; text-align: center; }
+.rw-modal__icon { font-size: 44px; }
+.rw-modal__box h3 { margin: 4px 0 !important; font-size: 18px; }
+.student-scroll .rw-code, .rw-code { margin: 10px 0; padding: 12px; border: 2px dashed var(--pine); border-radius: 12px; font-size: 20px !important; font-weight: 800; letter-spacing: .08em; color: var(--pine); }
+.rw-code.is-used { color: #888; border-color: #bbb; text-decoration: line-through; }
