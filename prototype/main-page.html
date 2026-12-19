@@ -1,0 +1,1767 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TazHunt - P0 App Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #0F766E;
+      --teal-dark: #0b5f59;
+      --turquoise: #2CBFB3;
+      --emerald: #059669;
+      --mint: #E6F7F3;
+      --mint-2: #F1FAF8;
+      --soft-white: #F8FAFA;
+      --dark: #193B3A;
+      --muted: #5F7C7A;
+      --line: #D9EAE7;
+      --card: #FFFFFF;
+      --danger: #DC2626;
+      --danger-bg: #FEECEC;
+      --warn: #D97706;
+      --warn-bg: #FEF7E6;
+      --ok: #059669;
+      --ok-bg: #EAF8F1;
+      --shadow: 0 10px 30px rgba(25, 59, 58, 0.10);
+      --shadow-lg: 0 18px 40px rgba(25, 59, 58, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #edf7f5 0%, #f7fbfa 100%);
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 18px 14px 28px;
+    }
+    button, input, select { font: inherit; }
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .preview-note {
+      grid-column: 1 / -1;
+      background: #163332;
+      color: #dff5f2;
+      padding: 14px 18px;
+      border-radius: 16px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .preview-note strong { color: #7ee6da; }
+    .preview-note .small { color: #b9d7d3; font-size: 13px; line-height: 1.5; }
+    .preview-note .pill {
+      background: rgba(126,230,218,0.12);
+      border: 1px solid rgba(126,230,218,0.25);
+      color: #c8f3ed;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Phone */
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      background: var(--soft-white);
+      border-radius: 34px;
+      box-shadow: 0 24px 70px rgba(15, 118, 110, 0.18);
+      border: 8px solid #163332;
+      overflow: hidden;
+      position: sticky;
+      top: 14px;
+      min-height: 780px;
+    }
+    .status-bar {
+      height: 28px;
+      background: #f3f8f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #476665;
+    }
+    .app {
+      min-height: 736px;
+      background: linear-gradient(180deg, #f8fcfb 0%, #f2f8f7 100%);
+      position: relative;
+      padding-bottom: 78px;
+    }
+    .screen { display: none; padding: 14px 16px 16px; }
+    .screen.active { display: block; }
+
+    /* Shared */
+    .top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--teal), var(--turquoise));
+      display: grid; place-items: center; color: white;
+      font-weight: 800; font-size: 18px;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25); flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 24px; line-height: 1; color: var(--teal); letter-spacing: -0.5px; }
+    .brand p { margin: 4px 0 0; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .location-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: white; border: 1px solid var(--line);
+      padding: 8px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      color: var(--dark); box-shadow: 0 2px 8px rgba(25,59,58,0.04);
+      white-space: nowrap; cursor: pointer; max-width: 170px;
+    }
+    .location-pill span.ellipsis { overflow: hidden; text-overflow: ellipsis; }
+    .location-pill .pin { color: var(--emerald); font-size: 13px; }
+
+    .search {
+      display: flex; align-items: center; gap: 10px;
+      background: white; border: 1px solid var(--line);
+      border-radius: 16px; padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(25,59,58,0.03); margin-bottom: 12px;
+    }
+    .search .icon { color: #7a9694; font-size: 15px; }
+    .search input {
+      border: 0; outline: 0; background: transparent; width: 100%;
+      font-size: 13px; color: var(--dark);
+    }
+    .search input::placeholder { color: #8aa3a1; }
+
+    .section-title {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 10px; margin: 14px 0 10px;
+    }
+    .section-title h2 { margin: 0; font-size: 16px; color: var(--dark); letter-spacing: -0.2px; }
+    .section-title p { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+    .count-badge {
+      background: var(--mint); color: var(--teal); font-size: 11px; font-weight: 800;
+      padding: 7px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid #cfe9e3;
+    }
+
+    /* Map */
+    .map-shell {
+      position: relative; height: 360px; border-radius: 28px; overflow: hidden;
+      border: 1px solid #d5e7e4; box-shadow: var(--shadow); background: #dfeeed; isolation: isolate;
+    }
+    .map { position: absolute; inset: 0; background: #dcefeb; }
+    .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .map-label { position: absolute; font-size: 9px; font-weight: 700; color: #7a9691; letter-spacing: 0.3px; text-transform: uppercase; pointer-events: none; }
+    .map-label.area { color: #6b8e89; font-size: 10px; }
+    .anchor {
+      position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%);
+      width: 18px; height: 18px; background: #1a73e8; border: 3px solid white;
+      border-radius: 50%; box-shadow: 0 2px 8px rgba(26,115,232,0.45); z-index: 20;
+    }
+    .anchor::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; background: rgba(26,115,232,0.12); }
+    .scan-ring {
+      position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%) scale(0.2);
+      width: 320px; height: 320px; border-radius: 50%;
+      border: 2px solid rgba(44, 191, 179, 0.7);
+      background: radial-gradient(circle, rgba(44,191,179,0.16) 0%, rgba(44,191,179,0.06) 45%, rgba(44,191,179,0.0) 70%);
+      opacity: 0; z-index: 6; pointer-events: none;
+    }
+    .scanning .scan-ring { animation: pulse 1.8s ease-out infinite; }
+    .scanning .scan-ring.r2 { animation-delay: 0.6s; }
+    .scanning .scan-ring.r3 { animation-delay: 1.2s; }
+    @keyframes pulse {
+      0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+    .radius-circle {
+      position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%);
+      width: 250px; height: 250px; border-radius: 50%;
+      border: 1.5px dashed rgba(15, 118, 110, 0.35); background: rgba(44, 191, 179, 0.05);
+      z-index: 5; opacity: 0; transition: opacity 0.4s ease, width 0.3s ease, height 0.3s ease; pointer-events: none;
+    }
+    .radius-circle.show { opacity: 1; }
+    .pin-marker {
+      position: absolute; transform: translate(-50%, -100%); z-index: 15; cursor: pointer;
+      filter: drop-shadow(0 4px 6px rgba(25,59,58,0.25)); opacity: 0; scale: 0.7;
+      transition: opacity 0.35s ease, scale 0.35s ease, transform 0.2s ease;
+      background: none; border: 0; padding: 0;
+    }
+    .pin-marker.visible { opacity: 1; scale: 1; }
+    .pin-marker:hover { transform: translate(-50%, -108%) scale(1.06); }
+    .pin-marker.active { transform: translate(-50%, -112%) scale(1.1); filter: drop-shadow(0 6px 10px rgba(15,118,110,0.35)); z-index: 25; }
+    .pin-bubble {
+      width: 36px; height: 36px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+      display: grid; place-items: center; border: 3px solid white;
+    }
+    .pin-bubble .inner { transform: rotate(45deg); font-size: 15px; line-height: 1; }
+    .pin-marker.confirmed .pin-bubble { background: #059669; }
+    .pin-marker.pending .pin-bubble { background: #D97706; }
+    .pin-marker.cancelled .pin-bubble { background: #DC2626; }
+    .pin-dot { width: 8px; height: 8px; background: rgba(25,59,58,0.2); border-radius: 50%; margin: 2px auto 0; }
+
+    .scan-status {
+      position: absolute; top: 14px; left: 14px; z-index: 30;
+      background: rgba(255,255,255,0.95); border: 1px solid var(--line);
+      padding: 8px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--teal);
+      box-shadow: 0 4px 10px rgba(25,59,58,0.06); display: flex; align-items: center; gap: 8px;
+      max-width: calc(100% - 70px);
+    }
+    .scan-status .dot { width: 8px; height: 8px; background: var(--turquoise); border-radius: 50%; flex-shrink: 0; }
+    .scanning .scan-status .dot { animation: blink 0.8s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:0.2; transform:scale(0.8);} 50%{opacity:1; transform:scale(1);} }
+    .map-top-controls { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; flex-direction: column; gap: 8px; }
+    .map-btn {
+      width: 36px; height: 36px; border-radius: 12px; background: white; border: 1px solid var(--line);
+      display: grid; place-items: center; color: var(--dark); font-size: 16px;
+      box-shadow: 0 4px 10px rgba(25,59,58,0.08); cursor: pointer;
+    }
+    .map-btn.small { font-size: 13px; font-weight: 800; color: var(--teal); }
+    .map-bottom { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 30; display: flex; flex-direction: column; gap: 10px; }
+    .radius-row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .radius-chips {
+      display: flex; gap: 4px; background: rgba(255,255,255,0.94); padding: 4px; border-radius: 14px;
+      border: 1px solid var(--line); box-shadow: 0 6px 14px rgba(25,59,58,0.06);
+    }
+    .chip {
+      border: 0; background: transparent; padding: 8px 9px; border-radius: 10px;
+      font-size: 11px; font-weight: 700; color: #5f7f7d; cursor: pointer; min-width: 42px;
+    }
+    .chip.active { background: var(--teal); color: white; box-shadow: 0 4px 10px rgba(15,118,110,0.22); }
+    .view-toggle {
+      display: flex; background: rgba(255,255,255,0.94); padding: 4px; border-radius: 12px;
+      border: 1px solid var(--line); box-shadow: 0 6px 14px rgba(25,59,58,0.06); gap: 2px;
+    }
+    .view-toggle button { border: 0; background: transparent; padding: 8px 10px; border-radius: 9px; font-size: 10px; font-weight: 700; color: #6a8482; cursor: pointer; }
+    .view-toggle button.active { background: var(--mint); color: var(--teal); }
+    .scan-btn {
+      width: 100%; border: 0; background: linear-gradient(135deg, var(--teal) 0%, #129287 100%);
+      color: white; padding: 14px 18px; border-radius: 18px; font-size: 15px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 10px 24px rgba(15, 118, 110, 0.28);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .scan-btn:disabled { opacity: 0.82; cursor: default; }
+    .scan-btn .btn-icon { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.9); position: relative; flex-shrink: 0; }
+    .scan-btn .btn-icon::before, .scan-btn .btn-icon::after { content: ''; position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.7); inset: -6px; }
+    .scan-btn .btn-icon::after { inset: -10px; opacity: 0.55; }
+    /* Event cards / list */
+    .event-card {
+      background: var(--card); border: 1px solid #e3ecea; border-radius: 22px; padding: 16px;
+      box-shadow: var(--shadow-lg);
+    }
+    .event-card.compact { box-shadow: 0 6px 16px rgba(25,59,58,0.06); padding: 14px; margin-bottom: 10px; cursor: pointer; }
+    .event-card.compact:hover { border-color: #bfded8; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .card-title { margin: 0; font-size: 16px; line-height: 1.3; color: #163938; letter-spacing: -0.2px; font-weight: 800; }
+    .status {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent;
+    }
+    .status .s-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .status.confirmed { color: #047857; background: var(--ok-bg); border-color: #cdeee0; }
+    .status.pending { color: #b45309; background: var(--warn-bg); border-color: #f6e3b3; }
+    .status.cancelled { color: #c03535; background: var(--danger-bg); border-color: #f3d2d2; }
+    .meta { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .meta-row { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.45; color: #355554; }
+    .meta-icon {
+      width: 28px; height: 28px; border-radius: 9px; background: var(--mint); color: var(--teal);
+      display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
+    }
+    .meta-label { display: block; font-size: 10px; font-weight: 700; color: #7a9492; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 1px; }
+    .meta-value { font-weight: 600; color: #204443; }
+    .updated { font-size: 10px; color: #6f8b89; margin: -2px 0 12px 38px; line-height: 1.5; }
+    .travel-strip { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .travel-pill { background: #f3f9f8; border: 1px solid #e2ecea; color: #335e5c; padding: 7px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+    .travel-pill strong { color: var(--teal); }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 0; padding: 12px 10px; border-radius: 14px; font-size: 12px; font-weight: 800; cursor: pointer; flex: 1; }
+    .btn-primary { background: var(--emerald); color: white; box-shadow: 0 6px 14px rgba(5,150,105,0.22); flex: 1.2; }
+    .btn-secondary { background: var(--mint); color: var(--teal); border: 1px solid #cfe8e2; }
+    .btn-ghost { background: white; color: #446a68; border: 1px solid #dbe8e6; }
+    .btn.full { width: 100%; flex: none; }
+    .pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+    .pager-dot { width: 8px; height: 8px; border-radius: 999px; background: #cfe0dd; border: 0; padding: 0; cursor: pointer; transition: all 0.2s ease; }
+    .pager-dot.active { width: 22px; background: var(--turquoise); }
+    .pager-hint { text-align: center; font-size: 10px; color: #7e9896; margin-top: 8px; }
+    .empty-note { text-align: center; padding: 22px 16px 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .empty-note strong { color: var(--teal); display: block; margin-bottom: 4px; font-size: 14px; }
+
+    /* List cards */
+    .list-card {
+      background: white; border: 1px solid #e3ecea; border-radius: 18px; padding: 14px;
+      margin-bottom: 10px; box-shadow: 0 4px 12px rgba(25,59,58,0.04); cursor: pointer;
+    }
+    .list-card:hover { border-color: #bcdad4; }
+    .list-card .top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+    .list-card h3 { margin: 0; font-size: 14px; line-height: 1.35; color: #173a39; }
+    .list-card .sub { font-size: 11px; color: #567675; line-height: 1.55; margin-bottom: 8px; }
+    .list-card .foot { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .mini-meta { font-size: 10px; color: #6a8785; font-weight: 700; }
+
+    /* Detail screen */
+    .back-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .back-btn {
+      width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line); background: white;
+      cursor: pointer; font-size: 18px; color: var(--dark); display: grid; place-items: center;
+    }
+    .back-row h2 { margin: 0; font-size: 17px; color: var(--dark); }
+    .detail-hero {
+      background: linear-gradient(180deg, #dcefeb 0%, #eef7f5 100%);
+      border: 1px solid #d7e8e5; border-radius: 22px; padding: 18px; margin-bottom: 14px;
+      min-height: 130px; position: relative; overflow: hidden;
+    }
+    .detail-hero .hero-icon { font-size: 42px; margin-bottom: 10px; }
+    .detail-hero h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; color: #143735; letter-spacing: -0.3px; padding-right: 90px; }
+    .detail-hero .status { position: absolute; top: 16px; right: 16px; }
+    .detail-block {
+      background: white; border: 1px solid #e3ecea; border-radius: 18px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(25,59,58,0.04);
+    }
+    .detail-block h3 { margin: 0 0 10px; font-size: 13px; color: var(--teal); }
+    .detail-grid { display: grid; gap: 10px; }
+    .detail-item .label { font-size: 10px; font-weight: 700; color: #7a9492; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+    .detail-item .value { font-size: 13px; color: #214544; line-height: 1.55; font-weight: 500; }
+    .detail-actions { display: flex; gap: 8px; margin-top: 14px; position: sticky; bottom: 70px; background: linear-gradient(transparent, #f2f8f7 20%); padding-top: 10px; }
+
+    /* Travel sheet */
+    .travel-option {
+      display: flex; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid #e8efee;
+    }
+    .travel-option:last-child { border-bottom: 0; }
+    .mode-icon {
+      width: 42px; height: 42px; border-radius: 14px; background: var(--mint); color: var(--teal);
+      display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+    }
+    .mode-icon.muted { background: #f3f6f6; color: #8aa0a0; }
+    .travel-option .mid { flex: 1; min-width: 0; }
+    .travel-option .mode { font-size: 13px; font-weight: 800; color: #1d4241; margin-bottom: 2px; }
+    .travel-option .desc { font-size: 11px; color: #6c8785; line-height: 1.45; }
+    .travel-option .eta { text-align: right; flex-shrink: 0; }
+    .travel-option .eta .time { font-size: 15px; font-weight: 800; color: var(--teal); }
+    .travel-option .eta .dist { font-size: 10px; color: #7a9492; margin-top: 2px; }
+    .travel-option.unavailable .mode, .travel-option.unavailable .eta .time { color: #7f9594; }
+    .badge-soon {
+      display: inline-block; font-size: 9px; font-weight: 800; padding: 4px 7px; border-radius: 999px;
+      background: #f4f7f7; color: #6f8a89; border: 1px solid #e3eaea; margin-left: 6px; vertical-align: middle;
+    }
+    .route-note {
+      background: #fbfefd; border: 1px solid #dcebea; border-radius: 14px; padding: 12px;
+      font-size: 11px; color: #567675; line-height: 1.6; margin-top: 10px;
+    }
+    .route-note strong { color: var(--teal); }
+
+    /* Saved */
+    .saved-empty {
+      text-align: center; padding: 36px 20px; background: white; border: 1px dashed #cfe0dd;
+      border-radius: 22px; color: var(--muted); font-size: 13px; line-height: 1.7;
+    }
+    .saved-empty .big { font-size: 34px; margin-bottom: 8px; }
+    .saved-empty strong { display: block; color: var(--teal); font-size: 15px; margin-bottom: 4px; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 72px;
+      background: rgba(255,255,255,0.97); border-top: 1px solid #e3ecea;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 8px 10px;
+      backdrop-filter: blur(8px);
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: #7b9593; font-size: 10px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px 4px;
+    }
+    .nav-btn .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--teal); }
+    .nav-btn.active .nav-icon-wrap {
+      background: var(--mint); border-radius: 12px; padding: 4px 14px;
+    }
+    .nav-icon-wrap { padding: 4px 14px; border-radius: 12px; }
+
+    /* Desktop side panel */
+    .side-panel {
+      background: rgba(255,255,255,0.7); border: 1px solid #dbeae7; border-radius: 24px;
+      padding: 22px; box-shadow: 0 10px 30px rgba(25,59,58,0.06);
+    }
+    .side-panel h2 { margin: 0 0 6px; font-size: 24px; color: #153a39; letter-spacing: -0.4px; }
+    .side-panel .lead { margin: 0 0 18px; color: #567675; font-size: 14px; line-height: 1.7; max-width: 760px; }
+    .p0-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .p0-card { background: white; border: 1px solid #e1ecea; border-radius: 16px; padding: 14px; }
+    .p0-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--teal); display: flex; align-items: center; gap: 8px; }
+    .p0-card ul { margin: 0; padding-left: 18px; color: #486968; font-size: 12px; line-height: 1.7; }
+    .p0-card li { margin-bottom: 4px; }
+    .flow {
+      background: #f6fbfa; border: 1px solid #dbeae7; border-radius: 16px; padding: 16px;
+    }
+    .flow h3 { margin: 0 0 10px; font-size: 14px; color: #183d3c; }
+    .flow-steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .step { background: white; border: 1px solid #d9e9e6; color: #2a5553; padding: 9px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .arrow { color: #7aa8a3; font-weight: 800; }
+    .note-box {
+      margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: #fffaf0; border: 1px solid #f2e3b8;
+      color: #7a5a12; font-size: 12px; line-height: 1.7;
+    }
+    .note-box strong { color: #8a5a00; }
+
+    @media (max-width: 980px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .phone { position: relative; top: 0; max-width: 420px; }
+      .side-panel { order: 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="preview-note">
+      <div>
+        <div><strong>TazHunt P0 mockup</strong> <span class="small">— interactive app preview focused on hackathon must-haves.</span></div>
+        <div class="small">Try: Find Nearby → tap a pin/card → Details → Get Directions → Save → My Events.</div>
+      </div>
+      <div class="pill">Same local preview link: /main-page.html</div>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>TazHunt • P0 Demo</span>
+        <span>5G ▪ 100%</span>
+      </div>
+
+      <div class="app">
+        <!-- HOME / NEARBY -->
+        <div class="screen active" id="screen-home">
+          <div class="top-row">
+            <div class="brand">
+              <div class="logo">T</div>
+              <div>
+                <h1>TazHunt</h1>
+                <p>Find knowledge. Gather together.</p>
+              </div>
+            </div>
+            <button class="location-pill" id="homeLocationPill" title="Change location anchor">
+              <span class="pin">📍</span>
+              <span class="ellipsis" id="anchorLabel">UiTM Shah Alam</span>
+              <span style="color:#7a9694;">▾</span>
+            </button>
+          </div>
+
+          <div class="search" onclick="goExplore()" role="button" tabindex="0">
+            <span class="icon">⌕</span>
+            <input id="homeSearchInput" type="text" placeholder="Search kuliyyah, mosque, or preacher" aria-label="Search" onfocus="goExploreFocus()" />
+          </div>
+
+          <div class="map-shell" id="mapShell">
+            <div class="map">
+              <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <style>
+                    .park { fill: #cfe5cf; }
+                    .water { fill: #bfdced; }
+                    .block { fill: #eef4f2; stroke: #dbe7e4; stroke-width: 1; }
+                    .road { stroke: #ffffff; stroke-width: 10; fill: none; stroke-linecap: round; }
+                    .road-mid { stroke: #f7dca0; stroke-width: 5; fill: none; stroke-linecap: round; }
+                    .road-small { stroke: #ffffff; stroke-width: 6; fill: none; }
+                  </style>
+                </defs>
+                <ellipse class="park" cx="75" cy="110" rx="70" ry="45" />
+                <ellipse class="park" cx="330" cy="360" rx="75" ry="55" />
+                <path class="water" d="M260,0 C290,40 285,70 310,100 C335,130 370,145 400,160 L400,0 Z" opacity="0.75"/>
+                <g class="block">
+                  <rect x="20" y="170" width="70" height="45" rx="4"/>
+                  <rect x="110" y="40" width="55" height="55" rx="4"/>
+                  <rect x="185" y="35" width="65" height="60" rx="4"/>
+                  <rect x="20" y="245" width="85" height="55" rx="4"/>
+                  <rect x="130" y="155" width="60" height="70" rx="4"/>
+                  <rect x="210" y="150" width="75" height="65" rx="4"/>
+                  <rect x="305" y="120" width="75" height="60" rx="4"/>
+                  <rect x="130" y="255" width="70" height="50" rx="4"/>
+                  <rect x="225" y="250" width="60" height="65" rx="4"/>
+                  <rect x="20" y="335" width="75" height="70" rx="4"/>
+                  <rect x="120" y="340" width="80" height="65" rx="4"/>
+                  <rect x="225" y="420" width="85" height="60" rx="4"/>
+                  <rect x="320" y="430" width="65" height="55" rx="4"/>
+                  <rect x="305" y="230" width="75" height="70" rx="4"/>
+                </g>
+                <path class="road" d="M0,145 L400,145"/>
+                <path class="road" d="M0,320 L400,320"/>
+                <path class="road" d="M105,0 L105,500"/>
+                <path class="road" d="M205,0 L205,500"/>
+                <path class="road" d="M300,0 L300,500"/>
+                <path class="road-small" d="M0,235 L400,235"/>
+                <path class="road-small" d="M150,145 L150,320"/>
+                <path class="road-mid" d="M0,320 L400,320"/>
+                <path class="road-mid" d="M205,0 L205,500"/>
+              </svg>
+              <div class="map-label area" style="top: 86px; left: 28px;">Taman Ilmu</div>
+              <div class="map-label" style="top: 205px; left: 228px;">Seksyen 7</div>
+              <div class="map-label" style="top: 350px; left: 292px;">Campus Park</div>
+              <div class="map-label" style="top: 418px; left: 42px;">Seksyen 2</div>
+            </div>
+
+            <div class="radius-circle show" id="radiusCircle"></div>
+            <div class="scan-ring r1"></div>
+            <div class="scan-ring r2"></div>
+            <div class="scan-ring r3"></div>
+            <div class="anchor" title="Your selected location"></div>
+
+            <div id="pinsLayer"></div>
+
+            <div class="scan-status" id="scanStatus">
+              <span class="dot"></span>
+              <span id="scanStatusText">Ready to scan nearby kuliyyah</span>
+            </div>
+
+            <div class="map-top-controls">
+              <button class="map-btn small" title="Recenter / use location" id="recenterBtn">◎</button>
+              <button class="map-btn" title="Map view" onclick="showScreen('home')">▦</button>
+            </div>
+
+            <div class="map-bottom">
+              <div class="radius-row">
+                <div class="radius-chips" aria-label="Radius">
+                  <button class="chip" data-radius="1">1 km</button>
+                  <button class="chip" data-radius="3">3 km</button>
+                  <button class="chip active" data-radius="5">5 km</button>
+                  <button class="chip" data-radius="10">10 km</button>
+                </div>
+                <div class="view-toggle">
+                  <button class="active" type="button" id="mapViewBtn">Map</button>
+                  <button type="button" id="listViewBtn">List</button>
+                </div>
+              </div>
+              <button class="scan-btn" id="scanBtn" type="button">
+                <span class="btn-icon" aria-hidden="true"></span>
+                <span id="scanBtnText">Find Nearby</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <div>
+              <h2 id="sheetTitle">Nearby Kuliyyah</h2>
+              <p id="sheetSubtitle">Tap "Find Nearby" to scan around your selected area.</p>
+            </div>
+            <div class="count-badge" id="countBadge">0 found</div>
+          </div>
+
+          <div id="cardArea">
+            <div class="empty-note" id="emptyState">
+              <strong>Discover what's around you</strong>
+              Choose a radius and scan to see available kuliyyah nearby, with preacher, time, venue, and confirmation status.
+            </div>
+
+            <div class="event-card" id="eventCard" style="display:none;">
+              <div class="card-top">
+                <h3 class="card-title" id="cardTitle"></h3>
+                <div class="status confirmed" id="cardStatus">
+                  <span class="s-dot"></span>
+                  <span id="cardStatusText">Confirmed</span>
+                </div>
+              </div>
+
+              <div class="meta">
+                <div class="meta-row">
+                  <div class="meta-icon">👤</div>
+                  <div>
+                    <span class="meta-label">Preacher</span>
+                    <div class="meta-value" id="cardPreacher"></div>
+                  </div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta-icon">🕒</div>
+                  <div>
+                    <span class="meta-label">Time</span>
+                    <div class="meta-value" id="cardTime"></div>
+                  </div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta-icon">📍</div>
+                  <div>
+                    <span class="meta-label">Venue</span>
+                    <div class="meta-value" id="cardVenue"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="updated" id="cardUpdated"></div>
+
+              <div class="travel-strip">
+                <div class="travel-pill"><strong id="cardDistance"></strong> away</div>
+                <div class="travel-pill">🚗 <span id="cardEtaCar"></span></div>
+                <div class="travel-pill">🚶 <span id="cardEtaWalk"></span></div>
+              </div>
+
+              <div class="actions">
+                <button class="btn btn-primary" type="button" id="cardDirectionsBtn">Get Directions</button>
+                <button class="btn btn-secondary" type="button" id="cardSaveBtn">Save</button>
+                <button class="btn btn-ghost" type="button" id="cardDetailsBtn">Details</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pager" id="pager" style="display:none;"></div>
+          <div class="pager-hint" id="pagerHint" style="display:none;">Tap a pin or dot to view another program</div>
+
+          <div id="homeListWrap" style="display:none; margin-top: 4px;"></div>
+        </div>
+        <!-- EXPLORE / SEARCH -->
+        <div class="screen" id="screen-explore">
+          <div class="top-row">
+            <div>
+              <h2 style="margin:0; font-size:22px; color:var(--dark); letter-spacing:-0.3px;">Explore</h2>
+              <p style="margin:4px 0 0; font-size:12px; color:var(--muted);">Search by programme, mosque, preacher, or topic</p>
+            </div>
+            <button class="location-pill" id="exploreLocationPill">
+              <span class="pin">📍</span>
+              <span class="ellipsis" id="anchorLabelExplore">UiTM Shah Alam</span>
+            </button>
+          </div>
+
+          <div class="search">
+            <span class="icon">⌕</span>
+            <input id="searchInput" type="text" placeholder="Try: Maghrib, Ustaz Ahmad, Masjid..." />
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <select id="filterDate" style="flex:1; min-width:100px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:white; font-size:11px; color:var(--dark);">
+              <option value="all">Any date</option>
+              <option value="today">Today</option>
+              <option value="tomorrow">Tomorrow</option>
+              <option value="week">This week</option>
+            </select>
+            <select id="filterVenue" style="flex:1; min-width:100px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:white; font-size:11px; color:var(--dark);">
+              <option value="all">All venues</option>
+              <option value="Masjid Al-Ikhlas">Masjid Al-Ikhlas</option>
+              <option value="Surau Al-Hidayah">Surau Al-Hidayah</option>
+              <option value="Masjid Jamek Raja Tun Uda">Masjid Jamek Raja Tun Uda</option>
+              <option value="Masjid Sultan Salahuddin">Masjid Sultan Salahuddin</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+            <select id="filterTopic" style="flex:1; min-width:100px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:white; font-size:11px; color:var(--dark);">
+              <option value="all">All topics</option>
+              <option value="Akhlaq">Akhlaq</option>
+              <option value="Tazkirah">Tazkirah</option>
+              <option value="Sirah">Sirah</option>
+              <option value="Fiqh">Fiqh</option>
+            </select>
+            <select id="filterDistance" style="flex:1; min-width:100px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:white; font-size:11px; color:var(--dark);">
+              <option value="10">Within 10 km</option>
+              <option value="5">Within 5 km</option>
+              <option value="3">Within 3 km</option>
+              <option value="1">Within 1 km</option>
+            </select>
+          </div>
+
+          <div class="section-title" style="margin-top:0;">
+            <div>
+              <h2>Upcoming programs</h2>
+              <p id="exploreSubtitle">Events near your selected anchor</p>
+            </div>
+            <div class="count-badge" id="exploreCount">0 results</div>
+          </div>
+
+          <div id="exploreList"></div>
+        </div>
+
+        <!-- SAVED / MY EVENTS -->
+        <div class="screen" id="screen-saved">
+          <div class="top-row">
+            <div>
+              <h2 style="margin:0; font-size:22px; color:var(--dark); letter-spacing:-0.3px;">My Events</h2>
+              <p style="margin:4px 0 0; font-size:12px; color:var(--muted);">Saved upcoming programs (saving is not a booking)</p>
+            </div>
+            <div class="count-badge" id="savedCount">0 saved</div>
+          </div>
+
+          <div id="savedList"></div>
+        </div>
+
+        <!-- PROFILE / SETTINGS -->
+        <div class="screen" id="screen-profile">
+          <div class="top-row">
+            <div>
+              <h2 style="margin:0; font-size:22px; color:var(--dark); letter-spacing:-0.3px;">Profile</h2>
+              <p style="margin:4px 0 0; font-size:12px; color:var(--muted);">P0 account & location settings (demo)</p>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div style="width:52px; height:52px; border-radius:18px; background:linear-gradient(135deg,var(--teal),var(--turquoise)); color:white; display:grid; place-items:center; font-weight:800; font-size:20px;">A</div>
+              <div>
+                <div style="font-weight:800; color:#183c3b; font-size:16px;" id="profileName">Amir (Student)</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="profileEmail">amir@student.edu.my</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Location anchor (M02/M03)</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="label">Current anchor</div>
+                <div class="value" id="profileAnchor">UiTM Shah Alam (campus)</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-secondary" type="button" onclick="setAnchor('UiTM Shah Alam','campus')">Use My University</button>
+                <button class="btn btn-ghost" type="button" onclick="useCurrentLocation()">Use Current Location</button>
+              </div>
+              <div style="font-size:11px; color:#6a8785; line-height:1.6;">
+                Location is used on demand for nearby discovery. Manual selection always works if location permission is denied.
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Default search radius</h3>
+            <div class="radius-chips" style="display:inline-flex;">
+              <button class="chip" data-radius-profile="1" onclick="setRadius(1)">1 km</button>
+              <button class="chip" data-radius-profile="3" onclick="setRadius(3)">3 km</button>
+              <button class="chip active" data-radius-profile="5" onclick="setRadius(5)">5 km</button>
+              <button class="chip" data-radius-profile="10" onclick="setRadius(10)">10 km</button>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Demo mode</h3>
+            <p style="margin:0 0 10px; font-size:12px; color:#567675; line-height:1.6;">This mockup includes the P0 student flow and a minimal organizer view to show the shared publish/confirm loop.</p>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary" type="button" onclick="showScreen('organizer')">Open Organizer Dashboard</button>
+              <button class="btn btn-ghost" type="button" onclick="resetDemo()">Reset demo</button>
+            </div>
+          </div>
+
+          <div class="detail-block" style="background:#fbfefd;">
+            <h3>P0 scope shown in this mockup</h3>
+            <div style="font-size:12px; color:#4f6f6d; line-height:1.8;">
+              ✓ Location anchor + manual fallback<br>
+              ✓ Search & filters (date/venue/topic/distance)<br>
+              ✓ Nearby map + radius + list/map toggle<br>
+              ✓ Event details + confirmation status<br>
+              ✓ Travel options (walking/driving ETA) + external nav fallback<br>
+              ✓ Save / My Events<br>
+              ✓ Organizer publish/confirm/cancel (demo)
+            </div>
+          </div>
+        </div>
+        <!-- EVENT DETAILS -->
+        <div class="screen" id="screen-details">
+          <div class="back-row">
+            <button class="back-btn" type="button" onclick="backFromDetails()">←</button>
+            <h2>Event details</h2>
+          </div>
+
+          <div class="detail-hero">
+            <div class="status confirmed" id="detailStatus"><span class="s-dot"></span><span id="detailStatusText">Confirmed</span></div>
+            <div class="hero-icon">🕌</div>
+            <h1 id="detailTitle">Event title</h1>
+            <div style="font-size:12px; color:#567675; line-height:1.6;" id="detailTopic"></div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Programme information</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="label">Preacher / Speaker</div>
+                <div class="value" id="detailPreacher"></div>
+              </div>
+              <div class="detail-item">
+                <div class="label">Date & time</div>
+                <div class="value" id="detailTime"></div>
+              </div>
+              <div class="detail-item">
+                <div class="label">Venue</div>
+                <div class="value" id="detailVenue"></div>
+              </div>
+              <div class="detail-item">
+                <div class="label">Address</div>
+                <div class="value" id="detailAddress"></div>
+              </div>
+              <div class="detail-item">
+                <div class="label">Distance from anchor</div>
+                <div class="value" id="detailDistance"></div>
+              </div>
+              <div class="detail-item">
+                <div class="label">Organizer</div>
+                <div class="value" id="detailOrganizer"></div>
+              </div>
+              <div class="detail-item">
+                <div class="label">Status / last update</div>
+                <div class="value" id="detailUpdated"></div>
+              </div>
+              <div class="detail-item">
+                <div class="label">Description</div>
+                <div class="value" id="detailDescription"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button class="btn btn-primary" type="button" id="detailDirectionsBtn">Get Directions</button>
+            <button class="btn btn-secondary" type="button" id="detailSaveBtn">Save</button>
+          </div>
+        </div>
+
+        <!-- TRAVEL PLANNING -->
+        <div class="screen" id="screen-travel">
+          <div class="back-row">
+            <button class="back-btn" type="button" onclick="showScreen('details')">←</button>
+            <h2>Travel options</h2>
+          </div>
+
+          <div class="detail-block" style="margin-bottom:12px;">
+            <div style="font-size:11px; color:#7a9492; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">Destination</div>
+            <div style="font-size:16px; font-weight:800; color:#183c3b; margin-bottom:4px;" id="travelTitle"></div>
+            <div style="font-size:12px; color:#5a7674; line-height:1.6;" id="travelVenue"></div>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <div class="travel-pill">From: <strong id="travelFrom"></strong></div>
+              <div class="travel-pill">Distance: <strong id="travelDistance"></strong></div>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Choose how to get there (P0: walking/driving ETAs)</h3>
+            <div id="travelOptions"></div>
+            <div class="route-note">
+              <strong>Route fallback (T12):</strong> If in-app routing is unavailable for a mode, TazHunt opens directions in an external map app. ETAs are shown only when the routing provider supports them (no invented times).
+            </div>
+          </div>
+
+          <button class="btn btn-primary full" type="button" id="openExternalNavBtn" style="margin-top:4px;">Open in Maps (external navigation)</button>
+          <p style="font-size:10px; color:#7a9492; text-align:center; margin:10px 0 0; line-height:1.6;">Demo button. In the real app this opens Google Maps / Apple Maps with the venue coordinates.</p>
+        </div>
+        <!-- ORGANIZER (P0 demo) -->
+        <div class="screen" id="screen-organizer">
+          <div class="back-row">
+            <button class="back-btn" type="button" onclick="showScreen('profile')">←</button>
+            <h2>Organizer dashboard</h2>
+          </div>
+
+          <div class="detail-block" style="background:linear-gradient(180deg,#f3fbf9,#ffffff);">
+            <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+              <div>
+                <div style="font-size:11px; color:#7a9492; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px;">Organization (P0)</div>
+                <div style="font-size:16px; font-weight:800; color:#183c3b;">Masjid Al-Ikhlas Committee</div>
+                <div style="font-size:12px; color:#5f7c7a; margin-top:4px; line-height:1.5;">Verification: <span style="color:#047857; font-weight:800;">Verified by admin</span> (demo)</div>
+              </div>
+              <div class="status confirmed"><span class="s-dot"></span>Organizer</div>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Create / publish event (O04-O07)</h3>
+            <div style="display:grid; gap:8px;">
+              <input id="orgTitle" placeholder="Program title (e.g. Kuliah Maghrib)" style="padding:11px 12px; border-radius:12px; border:1px solid var(--line);" />
+              <input id="orgPreacher" placeholder="Preacher" style="padding:11px 12px; border-radius:12px; border:1px solid var(--line);" />
+              <div style="display:flex; gap:8px;">
+                <input id="orgTime" placeholder="Time (e.g. Today, 7:30 PM)" style="flex:1; padding:11px 12px; border-radius:12px; border:1px solid var(--line);" />
+                <select id="orgTopic" style="padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:white;">
+                  <option value="Tazkirah">Tazkirah</option>
+                  <option value="Akhlaq">Akhlaq</option>
+                  <option value="Sirah">Sirah</option>
+                  <option value="Fiqh">Fiqh</option>
+                </select>
+              </div>
+              <input id="orgVenue" placeholder="Venue" value="Masjid Al-Ikhlas, Seksyen 7, Shah Alam" style="padding:11px 12px; border-radius:12px; border:1px solid var(--line);" />
+              <button class="btn btn-primary full" type="button" onclick="publishDemoEvent()">Publish event (demo)</button>
+            </div>
+            <p style="margin:10px 0 0; font-size:10px; color:#7a9492; line-height:1.6;">Demo simulates P0 organizer actions. In the real app this writes to the shared event DB/API and appears in student discovery.</p>
+          </div>
+
+          <div class="detail-block">
+            <h3>Manage events / confirmation (O08-O09)</h3>
+            <div id="organizerList"></div>
+          </div>
+        </div>
+
+        <!-- Bottom nav -->
+        <nav class="bottom-nav" aria-label="Main navigation">
+          <button class="nav-btn active" data-nav="home" onclick="showScreen('home')">
+            <span class="nav-icon-wrap"><span class="nav-icon">⌂</span></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-btn" data-nav="explore" onclick="showScreen('explore')">
+            <span class="nav-icon-wrap"><span class="nav-icon">⌕</span></span>
+            <span>Explore</span>
+          </button>
+          <button class="nav-btn" data-nav="saved" onclick="showScreen('saved')">
+            <span class="nav-icon-wrap"><span class="nav-icon">♡</span></span>
+            <span>My Events</span>
+          </button>
+          <button class="nav-btn" data-nav="profile" onclick="showScreen('profile')">
+            <span class="nav-icon-wrap"><span class="nav-icon">◌</span></span>
+            <span>Profile</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+    <div class="side-panel">
+      <h2>Main page / P0 app mockup</h2>
+      <p class="lead">
+        This preview focuses on the <strong>P0 must-haves</strong> from <code>context.md</code>: the student can pick a location anchor, scan nearby events on a map, search/filter, open event details (including confirmation status), compare travel options, save events, and see organizer publish/confirm updates reflected in the app.
+      </p>
+
+      <div class="p0-grid">
+        <div class="p0-card">
+          <h3>🧭 Discover (P0)</h3>
+          <ul>
+            <li>Location anchor: campus or current location (manual fallback)</li>
+            <li>Radius: 1 / 3 / 5 / 10 km</li>
+            <li>Map scan + pins + list/map toggle</li>
+            <li>Search by programme/mosque/preacher</li>
+            <li>Filters: date, venue, topic, distance</li>
+          </ul>
+        </div>
+        <div class="p0-card">
+          <h3>📍 Event trust (P0)</h3>
+          <ul>
+            <li>Event details: title, preacher, time, venue, address, organizer</li>
+            <li>Status shown clearly: <strong>Confirmed / Pending / Cancelled</strong></li>
+            <li>Shows "last confirmed/updated" time</li>
+            <li>Cancellation remains visible (not silently removed)</li>
+          </ul>
+        </div>
+        <div class="p0-card">
+          <h3>🚗 Plan travel (P0)</h3>
+          <ul>
+            <li>Travel options shown before navigation</li>
+            <li>Walking + driving ETA/distance (P0 demo)</li>
+            <li>Other modes shown as fallback/"availability depends on provider"</li>
+            <li>External map navigation fallback button</li>
+            <li>No invented ETAs</li>
+          </ul>
+        </div>
+        <div class="p0-card">
+          <h3>💾 Attend / loop (P0)</h3>
+          <ul>
+            <li>Save event to My Events (not a booking)</li>
+            <li>Organizer can publish / confirm / cancel</li>
+            <li>Status changes reflected in student view</li>
+            <li>Saved cancelled events are marked clearly</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flow">
+        <h3>Demo flow represented</h3>
+        <div class="flow-steps">
+          <span class="step">Organizer publishes/confirms</span>
+          <span class="arrow">→</span>
+          <span class="step">Student picks campus/radius</span>
+          <span class="arrow">→</span>
+          <span class="step">Finds event on map</span>
+          <span class="arrow">→</span>
+          <span class="step">Checks details/status</span>
+          <span class="arrow">→</span>
+          <span class="step">Compares travel</span>
+          <span class="arrow">→</span>
+          <span class="step">Saves event</span>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Out of scope in this mockup (by design):</strong> livestreaming, community feed/reviews, ticketing/QR check-in, paid registration, continuous background tracking, and real routing/provider integration. This is a visual/interaction prototype using seeded demo data.
+      </div>
+    </div>
+  </div>
+  <script>
+    // ---------- Seed data (P0 demo) ----------
+    const initialEvents = [
+      {
+        id: 'e1',
+        title: 'Kuliah Maghrib: Adab Menuntut Ilmu',
+        topic: 'Akhlaq',
+        description: 'A short reminder after Maghrib on the etiquette of seeking knowledge and practicing it consistently as a student.',
+        preacher: 'Ustaz Ahmad Zaki',
+        date: 'Today',
+        dateKey: 'today',
+        time: '7:30 PM – 8:30 PM (after Maghrib)',
+        venue: 'Masjid Al-Ikhlas',
+        address: 'Masjid Al-Ikhlas, Seksyen 7, Shah Alam, Selangor',
+        organizer: 'Masjid Al-Ikhlas Committee',
+        organizerVerified: true,
+        status: 'confirmed',
+        statusLabel: 'Confirmed',
+        updated: 'Last confirmed today, 5:30 PM by Masjid Al-Ikhlas admin',
+        distanceKm: 1.8,
+        etaCar: '6 min',
+        etaWalk: '22 min',
+        lat: 3.072,
+        lng: 101.503,
+        radius: 3,
+        mapX: 68, mapY: 30
+      },
+      {
+        id: 'e2',
+        title: 'Tazkirah Isyak: Hati yang Tenang',
+        topic: 'Tazkirah',
+        description: 'A campus-friendly tazkirah on finding calm through remembrance, prayer, and good company.',
+        preacher: 'Ustazah Nur Aina',
+        date: 'Today',
+        dateKey: 'today',
+        time: '8:45 PM – 9:30 PM',
+        venue: 'Surau Al-Hidayah',
+        address: 'Surau Al-Hidayah, Kolej Mawar, UiTM Shah Alam',
+        organizer: 'UiTM Islamic Society',
+        organizerVerified: true,
+        status: 'pending',
+        statusLabel: 'Pending confirmation',
+        updated: 'Posted 2 days ago • awaiting organizer confirmation',
+        distanceKm: 2.6,
+        etaCar: '9 min',
+        etaWalk: '34 min',
+        lat: 3.069,
+        lng: 101.499,
+        radius: 5,
+        mapX: 28, mapY: 38
+      },
+      {
+        id: 'e3',
+        title: 'Kuliah Subuh: Sirah Nabawiyah',
+        topic: 'Sirah',
+        description: 'Weekly Subuh lecture covering lessons from the life of Prophet Muhammad (SAW).',
+        preacher: 'Ustaz Dr. Farid Rahman',
+        date: 'Tomorrow',
+        dateKey: 'tomorrow',
+        time: '6:00 AM – 6:45 AM',
+        venue: 'Masjid Jamek Raja Tun Uda',
+        address: 'Masjid Jamek Raja Tun Uda, Seksyen 16, Shah Alam',
+        organizer: 'Masjid Jamek Seksyen 16',
+        organizerVerified: true,
+        status: 'cancelled',
+        statusLabel: 'Cancelled',
+        updated: 'Cancelled today, 4:10 PM by organizer (speaker unavailable)',
+        distanceKm: 4.2,
+        etaCar: '12 min',
+        etaWalk: '55 min',
+        lat: 3.061,
+        lng: 101.508,
+        radius: 5,
+        mapX: 73, mapY: 68
+      },
+      {
+        id: 'e4',
+        title: 'Program Asar: Fiqh Solat Musafir',
+        topic: 'Fiqh',
+        description: 'Practical fiqh for students who travel between hometown and campus, including jamak and qasar basics.',
+        preacher: 'Ustaz Muhammad Hafiz',
+        date: 'This Week',
+        dateKey: 'week',
+        time: 'Saturday, 5:15 PM – 6:15 PM',
+        venue: 'Masjid Sultan Salahuddin',
+        address: 'Masjid Sultan Salahuddin Abdul Aziz Shah, Persiaran Masjid, Shah Alam',
+        organizer: 'Masjid Negeri Selangor',
+        organizerVerified: true,
+        status: 'confirmed',
+        statusLabel: 'Confirmed',
+        updated: 'Last confirmed today, 1:00 PM by organizer',
+        distanceKm: 6.8,
+        etaCar: '16 min',
+        etaWalk: '1 hr 25 min',
+        lat: 3.073,
+        lng: 101.521,
+        radius: 10,
+        mapX: 40, mapY: 67
+      }
+    ];
+
+    let events = JSON.parse(JSON.stringify(initialEvents));
+    let selectedRadius = 5;
+    let currentIndex = 0;
+    let scanned = false;
+    let visibleEvents = [];
+    let selectedEventId = events[0].id;
+    let currentScreen = 'home';
+    let previousScreen = 'home';
+    let anchor = { label: 'UiTM Shah Alam', type: 'campus' };
+    let savedIds = new Set(['e1']); // demo: one saved event
+
+    // ---------- Elements ----------
+    const mapShell = document.getElementById('mapShell');
+    const scanBtn = document.getElementById('scanBtn');
+    const scanBtnText = document.getElementById('scanBtnText');
+    const scanStatusText = document.getElementById('scanStatusText');
+    const radiusCircle = document.getElementById('radiusCircle');
+    const countBadge = document.getElementById('countBadge');
+    const sheetSubtitle = document.getElementById('sheetSubtitle');
+    const emptyState = document.getElementById('emptyState');
+    const eventCard = document.getElementById('eventCard');
+    const pager = document.getElementById('pager');
+    const pagerHint = document.getElementById('pagerHint');
+    const homeListWrap = document.getElementById('homeListWrap');
+    const cardArea = document.getElementById('cardArea');
+    const listViewBtn = document.getElementById('listViewBtn');
+    const mapViewBtn = document.getElementById('mapViewBtn');
+
+    function byId(id) { return events.find(e => e.id === id); }
+
+    function radiusSizeKm(km) {
+      const sizes = { 1: 110, 3: 180, 5: 250, 10: 330 };
+      return sizes[km] || 250;
+    }
+
+    function setAnchor(label, type) {
+      anchor = { label, type };
+      document.getElementById('anchorLabel').textContent = label;
+      document.getElementById('anchorLabelExplore').textContent = label;
+      document.getElementById('profileAnchor').textContent = label + (type === 'campus' ? ' (campus)' : ' (current area)');
+      document.getElementById('travelFrom').textContent = label;
+      // Reset scan context when anchor changes (simple demo behavior)
+      scanned = false;
+      visibleEvents = [];
+      currentIndex = 0;
+      hidePins();
+      mapShell.classList.remove('scanning');
+      scanBtn.disabled = false;
+      scanBtnText.textContent = 'Find Nearby';
+      scanStatusText.textContent = 'Location set to ' + label + '. Ready to scan.';
+      sheetSubtitle.textContent = 'Tap "Find Nearby" to scan around your selected area.';
+      countBadge.textContent = '0 found';
+      emptyState.style.display = 'block';
+      emptyState.innerHTML = '<strong>Discover what\'s around you</strong>Choose a radius and scan to see available kuliyyah nearby, with preacher, time, venue, and confirmation status.';
+      eventCard.style.display = 'none';
+      pager.style.display = 'none';
+      pagerHint.style.display = 'none';
+      homeListWrap.style.display = 'none';
+      cardArea.style.display = 'block';
+      renderExplore();
+      renderSaved();
+      renderOrganizer();
+      syncProfileRadius();
+    }
+
+    function useCurrentLocation() {
+      // Simulated permission flow: manual fallback always available.
+      const ok = confirm('Allow TazHunt to access your location while using the app? (Demo)\n\nPress OK to simulate allowing location.\nPress Cancel to simulate denying permission (manual selection still works).');
+      if (ok) {
+        setAnchor('Current Location (Shah Alam)', 'current');
+        scanStatusText.textContent = 'Using current location. Ready to scan.';
+      } else {
+        alert('Location permission denied. You can still use manual location selection (campus/area).');
+      }
+    }
+
+    function setRadius(km) {
+      selectedRadius = km;
+      document.querySelectorAll('.chip[data-radius]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.radius) === km);
+      });
+      document.querySelectorAll('[data-radius-profile]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.radiusProfile) === km);
+      });
+      const size = radiusSizeKm(km);
+      radiusCircle.style.width = size + 'px';
+      radiusCircle.style.height = size + 'px';
+      if (scanned) {
+        renderResults();
+      } else {
+        scanStatusText.textContent = `Radius set to ${km} km. Ready to scan.`;
+      }
+      document.getElementById('filterDistance').value = String(km);
+      renderExplore();
+    }
+
+    function syncProfileRadius() {
+      document.querySelectorAll('[data-radius-profile]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.radiusProfile) === selectedRadius);
+      });
+    }
+
+    function getVisibleEvents() {
+      // P0 nearby discovery within selected radius (demo distance values).
+      return events
+        .filter(e => e.distanceKm <= selectedRadius)
+        .sort((a, b) => a.distanceKm - b.distanceKm || a.time.localeCompare(b.time));
+    }
+
+    function hidePins() {
+      const layer = document.getElementById('pinsLayer');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function showPins(list) {
+      const layer = document.getElementById('pinsLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      list.forEach((ev) => {
+        const btn = document.createElement('button');
+        btn.className = 'pin-marker visible ' + statusClass(ev.status) + (ev.id === selectedEventId ? ' active' : '');
+        btn.style.left = (ev.mapX || 50) + '%';
+        btn.style.top = (ev.mapY || 50) + '%';
+        btn.setAttribute('aria-label', ev.title);
+        btn.innerHTML = '<div class="pin-bubble"><span class="inner">🕌</span></div><div class="pin-dot"></div>';
+        btn.addEventListener('click', () => {
+          if (!scanned) return;
+          const vIndex = visibleEvents.findIndex(e => e.id === ev.id);
+          if (vIndex === -1) return;
+          currentIndex = vIndex;
+          renderCard(ev);
+          document.getElementById('cardArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        layer.appendChild(btn);
+      });
+    }
+
+    function setActivePinByEventId(eventId) {
+      document.querySelectorAll('.pin-marker').forEach((pin) => pin.classList.remove('active'));
+      const layer = document.getElementById('pinsLayer');
+      if (!layer) return;
+      [...layer.children].forEach((el) => {
+        if (el.getAttribute('aria-label') === (byId(eventId)?.title || '')) el.classList.add('active');
+      });
+    }
+    function statusClass(status) {
+      if (status === 'confirmed') return 'confirmed';
+      if (status === 'cancelled') return 'cancelled';
+      return 'pending';
+    }
+
+    function renderCard(ev) {
+      selectedEventId = ev.id;
+      document.getElementById('cardTitle').textContent = ev.title;
+      const statusEl = document.getElementById('cardStatus');
+      statusEl.className = 'status ' + statusClass(ev.status);
+      document.getElementById('cardStatusText').textContent = ev.statusLabel;
+      document.getElementById('cardPreacher').textContent = ev.preacher;
+      document.getElementById('cardTime').textContent = ev.date + ', ' + ev.time;
+      document.getElementById('cardVenue').textContent = ev.venue + ' • ' + ev.address.replace(ev.venue + ', ', '');
+      document.getElementById('cardUpdated').textContent = ev.updated;
+      document.getElementById('cardDistance').textContent = ev.distanceKm.toFixed(1) + ' km';
+      document.getElementById('cardEtaCar').textContent = ev.etaCar;
+      document.getElementById('cardEtaWalk').textContent = ev.etaWalk;
+
+      eventCard.style.opacity = ev.status === 'cancelled' ? '0.86' : '1';
+      document.getElementById('cardSaveBtn').textContent = savedIds.has(ev.id) ? 'Saved' : 'Save';
+      document.getElementById('cardSaveBtn').style.background = savedIds.has(ev.id) ? '#dff3ec' : '';
+      setActivePinByEventId(ev.id);
+      renderPager();
+      renderHomeList();
+    }
+
+    function renderPager() {
+      pager.innerHTML = '';
+      visibleEvents.forEach((ev, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'pager-dot' + (i === currentIndex ? ' active' : '');
+        dot.setAttribute('aria-label', 'Show event ' + (i + 1));
+        dot.addEventListener('click', () => {
+          currentIndex = i;
+          renderCard(visibleEvents[currentIndex]);
+        });
+        pager.appendChild(dot);
+      });
+    }
+
+    function renderHomeList() {
+      if (!scanned) { homeListWrap.innerHTML = ''; return; }
+      if (visibleEvents.length === 0) {
+        homeListWrap.innerHTML = '<div class="empty-note" style="padding:10px 0;"><strong>No programs in this radius</strong>Try 5 km or 10 km.</div>';
+        return;
+      }
+      homeListWrap.innerHTML = visibleEvents.map(ev => `
+        <div class="list-card" onclick="selectEventFromList('${ev.id}')">
+          <div class="top">
+            <h3>${escapeHtml(ev.title)}</h3>
+            <span class="status ${statusClass(ev.status)}"><span class="s-dot"></span>${escapeHtml(ev.statusLabel)}</span>
+          </div>
+          <div class="sub">
+            <strong>${escapeHtml(ev.preacher)}</strong><br>
+            ${escapeHtml(ev.date)}, ${escapeHtml(ev.time)}<br>
+            ${escapeHtml(ev.venue)}
+          </div>
+          <div class="foot">
+            <span class="mini-meta">📍 ${ev.distanceKm.toFixed(1)} km • 🚗 ${escapeHtml(ev.etaCar)}</span>
+            <span class="mini-meta" style="color:var(--teal);">Tap to view</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectEventFromList(id) {
+      const idx = visibleEvents.findIndex(e => e.id === id);
+      if (idx >= 0) currentIndex = idx;
+      const ev = byId(id);
+      if (!ev) return;
+      selectedEventId = id;
+      showScreen('details');
+      renderDetails(ev);
+    }
+
+    function renderResults() {
+      visibleEvents = getVisibleEvents();
+      showPins(visibleEvents);
+      countBadge.textContent = visibleEvents.length + ' found';
+
+      if (visibleEvents.length === 0) {
+        emptyState.style.display = 'block';
+        eventCard.style.display = 'none';
+        pager.style.display = 'none';
+        pagerHint.style.display = 'none';
+        emptyState.innerHTML = '<strong>No kuliyyah found within ' + selectedRadius + ' km</strong>Try expanding the radius to discover more nearby programmes.';
+        sheetSubtitle.textContent = 'No results in this radius yet.';
+        scanStatusText.textContent = 'No events found within ' + selectedRadius + ' km.';
+        renderHomeList();
+        return;
+      }
+
+      // keep selection if possible
+      const existingIndex = visibleEvents.findIndex(e => e.id === selectedEventId);
+      currentIndex = existingIndex >= 0 ? existingIndex : 0;
+      emptyState.style.display = 'none';
+      eventCard.style.display = 'block';
+      pager.style.display = 'flex';
+      pagerHint.style.display = 'block';
+      sheetSubtitle.textContent = 'Showing programs around ' + anchor.label + ' within ' + selectedRadius + ' km.';
+      scanStatusText.textContent = 'Found ' + visibleEvents.length + ' program' + (visibleEvents.length > 1 ? 's' : '') + ' nearby';
+      renderCard(visibleEvents[currentIndex]);
+      // ensure pins reflect active state
+      showPins(visibleEvents);
+      setActivePinByEventId(visibleEvents[currentIndex].id);
+    }
+
+    function scan() {
+      if (mapShell.classList.contains('scanning')) return;
+      scanned = true;
+      mapShell.classList.add('scanning');
+      radiusCircle.classList.add('show');
+      scanBtn.disabled = true;
+      scanBtnText.textContent = 'Scanning area...';
+      scanStatusText.textContent = 'Scanning ' + selectedRadius + ' km around ' + anchor.label + '...';
+      sheetSubtitle.textContent = 'Looking for nearby kuliyyah and tazkirah...';
+      emptyState.style.display = 'block';
+      eventCard.style.display = 'none';
+      pager.style.display = 'none';
+      pagerHint.style.display = 'none';
+      homeListWrap.style.display = 'none';
+      cardArea.style.display = 'block';
+      mapViewBtn.classList.add('active');
+      listViewBtn.classList.remove('active');
+      emptyState.innerHTML = '<strong>Scanning nearby area...</strong>Finding kuliyyah around your selected location.';
+      hidePins();
+      countBadge.textContent = '...';
+
+      setTimeout(() => {
+        mapShell.classList.remove('scanning');
+        scanBtn.disabled = false;
+        scanBtnText.textContent = 'Scan Again';
+        currentIndex = 0;
+        renderResults();
+        renderExplore();
+      }, 1400);
+    }
+    // ---------- Explore / Search (P0) ----------
+    function getFilteredEvents() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const date = document.getElementById('filterDate').value;
+      const venue = document.getElementById('filterVenue').value;
+      const topic = document.getElementById('filterTopic').value;
+      const dist = Number(document.getElementById('filterDistance').value || 10);
+
+      return events.filter(ev => {
+        const hay = [ev.title, ev.venue, ev.preacher, ev.topic, ev.address].join(' ').toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        const matchDate = date === 'all' || ev.dateKey === date;
+        const matchVenue = venue === 'all' || ev.venue === venue;
+        const matchTopic = topic === 'all' || ev.topic === topic;
+        const matchDist = ev.distanceKm <= dist;
+        return matchQ && matchDate && matchVenue && matchTopic && matchDist;
+      }).sort((a,b) => a.distanceKm - b.distanceKm);
+    }
+
+    function renderExplore() {
+      const list = getFilteredEvents();
+      document.getElementById('exploreCount').textContent = list.length + ' result' + (list.length === 1 ? '' : 's');
+      document.getElementById('exploreSubtitle').textContent = 'Near ' + anchor.label + ' • filtered results';
+      const wrap = document.getElementById('exploreList');
+      if (list.length === 0) {
+        wrap.innerHTML = '<div class="saved-empty"><div class="big">🔎</div><strong>No matching programs</strong>Try a different keyword, venue, date, topic, or a larger distance.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(ev => `
+        <div class="list-card" onclick="openEvent('${ev.id}')">
+          <div class="top">
+            <h3>${escapeHtml(ev.title)}</h3>
+            <span class="status ${statusClass(ev.status)}"><span class="s-dot"></span>${escapeHtml(ev.statusLabel)}</span>
+          </div>
+          <div class="sub">
+            <strong>${escapeHtml(ev.preacher)}</strong><br>
+            ${escapeHtml(ev.date)}, ${escapeHtml(ev.time)}<br>
+            ${escapeHtml(ev.venue)} • ${ev.distanceKm.toFixed(1)} km
+          </div>
+          <div class="foot">
+            <span class="mini-meta">Topic: ${escapeHtml(ev.topic)}</span>
+            <span class="mini-meta" style="color:${savedIds.has(ev.id) ? '#059669' : '#6a8785'};">${savedIds.has(ev.id) ? '♥ Saved' : '♡ Save from details'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function goExplore() { showScreen('explore'); }
+    function goExploreFocus() { showScreen('explore'); setTimeout(() => document.getElementById('searchInput').focus(), 50); }
+
+    // ---------- Details / Travel / Save (P0) ----------
+    function openEvent(id) {
+      selectedEventId = id;
+      previousScreen = currentScreen === 'details' ? previousScreen : currentScreen;
+      renderDetails(byId(id));
+      showScreen('details');
+    }
+
+    function renderDetails(ev) {
+      if (!ev) return;
+      selectedEventId = ev.id;
+      document.getElementById('detailTitle').textContent = ev.title;
+      document.getElementById('detailTopic').textContent = 'Topic: ' + ev.topic + ' • ' + (ev.organizerVerified ? 'Verified organizer' : 'Organizer not verified');
+      const st = document.getElementById('detailStatus');
+      st.className = 'status ' + statusClass(ev.status);
+      document.getElementById('detailStatusText').textContent = ev.statusLabel;
+      document.getElementById('detailPreacher').textContent = ev.preacher;
+      document.getElementById('detailTime').textContent = ev.date + ', ' + ev.time;
+      document.getElementById('detailVenue').textContent = ev.venue;
+      document.getElementById('detailAddress').textContent = ev.address;
+      document.getElementById('detailDistance').textContent = ev.distanceKm.toFixed(1) + ' km from ' + anchor.label;
+      document.getElementById('detailOrganizer').textContent = ev.organizer + (ev.organizerVerified ? ' (Verified organizer)' : '');
+      document.getElementById('detailUpdated').textContent = ev.updated;
+      document.getElementById('detailDescription').textContent = ev.description;
+      document.getElementById('detailSaveBtn').textContent = savedIds.has(ev.id) ? 'Saved to My Events' : 'Save Event';
+      document.getElementById('detailDirectionsBtn').onclick = () => openTravel(ev.id);
+      document.getElementById('detailSaveBtn').onclick = () => toggleSave(ev.id);
+    }
+
+    function backFromDetails() {
+      showScreen(previousScreen && previousScreen !== 'details' ? previousScreen : 'home');
+    }
+
+    function openTravel(id) {
+      const ev = byId(id);
+      if (!ev) return;
+      selectedEventId = id;
+      document.getElementById('travelTitle').textContent = ev.title;
+      document.getElementById('travelVenue').textContent = ev.venue + ' • ' + ev.address;
+      document.getElementById('travelFrom').textContent = anchor.label;
+      document.getElementById('travelDistance').textContent = ev.distanceKm.toFixed(1) + ' km';
+      const options = [
+        { mode: 'Walking', icon: '🚶', eta: ev.etaWalk, dist: ev.distanceKm.toFixed(1) + ' km', desc: 'Best for nearby campus routes. ETA from routing provider.', available: true, p0: true },
+        { mode: 'Driving', icon: '🚗', eta: ev.etaCar, dist: ev.distanceKm.toFixed(1) + ' km', desc: 'Fastest option in this demo. ETA from routing provider.', available: true, p0: true },
+        { mode: 'Public transport', icon: '🚌', eta: 'Check app', dist: ev.distanceKm.toFixed(1) + ' km', desc: 'Show routes/times only when transit data exists. Otherwise use external navigation.', available: false, p0: false },
+        { mode: 'Motorcycle', icon: '🏍️', eta: 'Check app', dist: ev.distanceKm.toFixed(1) + ' km', desc: 'Planned mode (P1). No invented ETA.', available: false, p0: false },
+        { mode: 'Cycling', icon: '🚲', eta: 'Check app', dist: ev.distanceKm.toFixed(1) + ' km', desc: 'Planned mode (P1). No invented ETA.', available: false, p0: false }
+      ];
+      document.getElementById('travelOptions').innerHTML = options.map(o => `
+        <div class="travel-option ${o.available ? '' : 'unavailable'}">
+          <div class="mode-icon ${o.available ? '' : 'muted'}">${o.icon}</div>
+          <div class="mid">
+            <div class="mode">${o.mode} ${o.p0 ? '' : '<span class="badge-soon">Fallback / later</span>'}</div>
+            <div class="desc">${o.desc}</div>
+          </div>
+          <div class="eta">
+            <div class="time">${o.available ? o.eta : 'N/A'}</div>
+            <div class="dist">${o.dist}</div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('openExternalNavBtn').onclick = () => {
+        alert('Demo: This would open an external map app with directions to:\n\n' + ev.venue + '\n' + ev.address + '\n\n(External navigation fallback - T12)');
+      };
+      showScreen('travel');
+    }
+
+    function toggleSave(id) {
+      const ev = byId(id);
+      if (!ev) return;
+      if (savedIds.has(id)) savedIds.delete(id); else savedIds.add(id);
+      renderCardForCurrent();
+      renderDetails(ev);
+      renderExplore();
+      renderSaved();
+      renderHomeList();
+    }
+
+    function renderCardForCurrent() {
+      if (scanned && visibleEvents.length) {
+        const idx = visibleEvents.findIndex(e => e.id === selectedEventId);
+        if (idx >= 0) { currentIndex = idx; renderCard(visibleEvents[currentIndex]); }
+      }
+    }
+    // ---------- Saved / My Events (P0) ----------
+    function renderSaved() {
+      const wrap = document.getElementById('savedList');
+      const saved = events.filter(e => savedIds.has(e.id)).sort((a,b) => a.distanceKm - b.distanceKm);
+      document.getElementById('savedCount').textContent = saved.length + ' saved';
+      if (saved.length === 0) {
+        wrap.innerHTML = '<div class="saved-empty"><div class="big">♡</div><strong>No saved events yet</strong>Save a kuliyyah to keep it in My Events. Saving is an intention, not a booking or reserved seat.</div>';
+        return;
+      }
+      wrap.innerHTML = saved.map(ev => `
+        <div class="list-card" onclick="openEvent('${ev.id}')">
+          <div class="top">
+            <h3>${escapeHtml(ev.title)}</h3>
+            <span class="status ${statusClass(ev.status)}"><span class="s-dot"></span>${escapeHtml(ev.statusLabel)}</span>
+          </div>
+          <div class="sub">
+            <strong>${escapeHtml(ev.preacher)}</strong><br>
+            ${escapeHtml(ev.date)}, ${escapeHtml(ev.time)}<br>
+            ${escapeHtml(ev.venue)} • ${ev.distanceKm.toFixed(1)} km
+          </div>
+          <div class="foot">
+            <span class="mini-meta">${ev.status === 'cancelled' ? '⚠️ Cancelled — do not attend' : '🕒 ' + escapeHtml(ev.etaCar) + ' by car'}</span>
+            <button class="btn btn-ghost" style="flex:0; padding:8px 10px; font-size:10px;" onclick="event.stopPropagation(); toggleSave('${ev.id}')">Remove</button>
+          </div>
+        </div>
+      `).join('') + '<p style="font-size:10px; color:#7a9492; line-height:1.6; margin:10px 4px 0;">Note: Saved events show the latest status. If an organizer cancels or changes an event, the status is updated here (P0 demo behavior).</p>';
+    }
+
+    // ---------- Organizer demo (P0 O01-O09 simplified) ----------
+    function renderOrganizer() {
+      const wrap = document.getElementById('organizerList');
+      wrap.innerHTML = events.map(ev => `
+        <div style="padding:12px 0; border-bottom:1px solid #e8efee;">
+          <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:6px;">
+            <div style="font-size:13px; font-weight:800; color:#1d4241; line-height:1.35;">${escapeHtml(ev.title)}</div>
+            <span class="status ${statusClass(ev.status)}"><span class="s-dot"></span>${escapeHtml(ev.statusLabel)}</span>
+          </div>
+          <div style="font-size:11px; color:#678483; line-height:1.6; margin-bottom:8px;">
+            ${escapeHtml(ev.preacher)} • ${escapeHtml(ev.date)}, ${escapeHtml(ev.time)}<br>
+            ${escapeHtml(ev.venue)}
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" style="padding:8px 10px; font-size:10px; flex:0;" onclick="organizerConfirm('${ev.id}')">Confirm</button>
+            <button class="btn btn-ghost" style="padding:8px 10px; font-size:10px; flex:0;" onclick="organizerCancel('${ev.id}')">Cancel</button>
+            <button class="btn btn-ghost" style="padding:8px 10px; font-size:10px; flex:0;" onclick="openEvent('${ev.id}')">View in app</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function organizerConfirm(id) {
+      const ev = byId(id);
+      if (!ev) return;
+      ev.status = 'confirmed';
+      ev.statusLabel = 'Confirmed';
+      ev.updated = 'Last confirmed just now by organizer (demo)';
+      afterEventChange(ev, 'confirmed');
+    }
+
+    function organizerCancel(id) {
+      const ev = byId(id);
+      if (!ev) return;
+      ev.status = 'cancelled';
+      ev.statusLabel = 'Cancelled';
+      ev.updated = 'Cancelled just now by organizer (demo). Saved users notified.';
+      afterEventChange(ev, 'cancelled');
+    }
+
+    function publishDemoEvent() {
+      const title = document.getElementById('orgTitle').value.trim() || 'Kuliah Maghrib: Keberkatan Ilmu';
+      const preacher = document.getElementById('orgPreacher').value.trim() || 'Ustaz Ahmad Zaki';
+      const time = document.getElementById('orgTime').value.trim() || 'Tonight, 7:45 PM – 8:30 PM';
+      const topic = document.getElementById('orgTopic').value;
+      const venue = document.getElementById('orgVenue').value.trim() || 'Masjid Al-Ikhlas, Seksyen 7, Shah Alam';
+      const newEvent = {
+        id: 'e' + (events.length + 1) + '-' + Date.now().toString().slice(-4),
+        title,
+        topic,
+        description: 'Newly published programme (demo). Details can be updated by the organizer.',
+        preacher,
+        date: 'Today',
+        dateKey: 'today',
+        time,
+        venue: venue.split(',')[0].trim(),
+        address: venue,
+        organizer: 'Masjid Al-Ikhlas Committee',
+        organizerVerified: true,
+        status: 'pending',
+        statusLabel: 'Pending confirmation',
+        updated: 'Published just now • awaiting organizer confirmation',
+        distanceKm: 1.2,
+        etaCar: '4 min',
+        etaWalk: '15 min',
+        lat: 3.071,
+        lng: 101.501,
+        radius: 3
+      };
+      events.unshift(newEvent);
+      selectedEventId = newEvent.id;
+      document.getElementById('orgTitle').value = '';
+      document.getElementById('orgPreacher').value = '';
+      document.getElementById('orgTime').value = '';
+      afterEventChange(newEvent, 'published');
+      alert('Event published (demo). It now appears in student discovery/search results. Confirm it to mark it as trusted.');
+    }
+
+    function afterEventChange(ev, action) {
+      renderOrganizer();
+      renderExplore();
+      renderSaved();
+      if (scanned) renderResults();
+      if (currentScreen === 'details' && selectedEventId === ev.id) renderDetails(ev);
+      if (currentScreen === 'travel' && selectedEventId === ev.id) openTravel(ev.id);
+      if (action === 'cancelled' && savedIds.has(ev.id)) {
+        // In real app this would be a push notification; demo uses inline status.
+        console.log('Notification: saved event cancelled', ev.title);
+      }
+      if (action === 'confirmed' && savedIds.has(ev.id)) {
+        console.log('Notification: saved event confirmed', ev.title);
+      }
+    }
+
+    // ---------- Navigation / UI ----------
+    function showScreen(name) {
+      currentScreen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById('screen-' + name);
+      if (el) el.classList.add('active');
+
+      // Bottom nav active state (organizer/details/travel map to closest)
+      const navName = (name === 'details' || name === 'travel' || name === 'organizer') 
+        ? (name === 'organizer' ? 'profile' : (previousScreen === 'explore' ? 'explore' : (previousScreen === 'saved' ? 'saved' : 'home')))
+        : name;
+      document.querySelectorAll('.nav-btn[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === navName);
+      });
+
+      if (name === 'explore') renderExplore();
+      if (name === 'saved') renderSaved();
+      if (name === 'organizer') renderOrganizer();
+      if (name === 'profile') { syncProfileRadius(); document.getElementById('profileAnchor').textContent = anchor.label + (anchor.type === 'campus' ? ' (campus)' : ' (current area)'); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function resetDemo() {
+      events = JSON.parse(JSON.stringify(initialEvents));
+      savedIds = new Set(['e1']);
+      selectedRadius = 5;
+      currentIndex = 0;
+      scanned = false;
+      visibleEvents = [];
+      selectedEventId = events[0].id;
+      anchor = { label: 'UiTM Shah Alam', type: 'campus' };
+      document.getElementById('anchorLabel').textContent = anchor.label;
+      document.getElementById('anchorLabelExplore').textContent = anchor.label;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterDate').value = 'all';
+      document.getElementById('filterVenue').value = 'all';
+      document.getElementById('filterTopic').value = 'all';
+      document.getElementById('filterDistance').value = '5';
+      hidePins();
+      mapShell.classList.remove('scanning');
+      scanBtn.disabled = false;
+      scanBtnText.textContent = 'Find Nearby';
+      scanStatusText.textContent = 'Ready to scan nearby kuliyyah';
+      sheetSubtitle.textContent = 'Tap "Find Nearby" to scan around your selected area.';
+      countBadge.textContent = '0 found';
+      emptyState.style.display = 'block';
+      emptyState.innerHTML = '<strong>Discover what\'s around you</strong>Choose a radius and scan to see available kuliyyah nearby, with preacher, time, venue, and confirmation status.';
+      eventCard.style.display = 'none';
+      pager.style.display = 'none';
+      pagerHint.style.display = 'none';
+      homeListWrap.style.display = 'none';
+      cardArea.style.display = 'block';
+      mapViewBtn.classList.add('active');
+      listViewBtn.classList.remove('active');
+      setRadius(5);
+      renderExplore();
+      renderSaved();
+      renderOrganizer();
+      showScreen('home');
+    }
+    // ---------- Wiring ----------
+    document.querySelectorAll('.chip[data-radius]').forEach(btn => {
+      btn.addEventListener('click', () => setRadius(Number(btn.dataset.radius)));
+    });
+    document.getElementById('scanBtn').addEventListener('click', scan);
+
+    // Home location pill toggles between campus/current (simple demo)
+    document.getElementById('homeLocationPill').addEventListener('click', () => {
+      if (anchor.type === 'campus') useCurrentLocation();
+      else setAnchor('UiTM Shah Alam', 'campus');
+    });
+    document.getElementById('exploreLocationPill').addEventListener('click', () => {
+      if (anchor.type === 'campus') useCurrentLocation();
+      else setAnchor('UiTM Shah Alam', 'campus');
+    });
+    document.getElementById('recenterBtn').addEventListener('click', () => {
+      scanStatusText.textContent = 'Centered on ' + anchor.label + '.';
+      radiusCircle.classList.add('show');
+    });
+
+    // Pins are rendered dynamically in showPins().
+
+    // Card actions
+    document.getElementById('cardDirectionsBtn').addEventListener('click', () => openTravel(selectedEventId));
+    document.getElementById('cardSaveBtn').addEventListener('click', () => toggleSave(selectedEventId));
+    document.getElementById('cardDetailsBtn').addEventListener('click', () => openEvent(selectedEventId));
+
+    // List/Map toggle on home
+    listViewBtn.addEventListener('click', () => {
+      listViewBtn.classList.add('active');
+      mapViewBtn.classList.remove('active');
+      cardArea.style.display = 'none';
+      pager.style.display = 'none';
+      pagerHint.style.display = 'none';
+      homeListWrap.style.display = 'block';
+      if (!scanned) {
+        homeListWrap.innerHTML = '<div class="empty-note"><strong>Scan first</strong>Tap "Find Nearby" to load nearby programs, then view them as a list.</div>';
+      } else {
+        renderHomeList();
+      }
+    });
+    mapViewBtn.addEventListener('click', () => {
+      mapViewBtn.classList.add('active');
+      listViewBtn.classList.remove('active');
+      homeListWrap.style.display = 'none';
+      cardArea.style.display = 'block';
+      if (scanned && visibleEvents.length) {
+        pager.style.display = 'flex';
+        pagerHint.style.display = 'block';
+      }
+    });
+
+    // Explore filters
+    ['searchInput','filterDate','filterVenue','filterTopic','filterDistance'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderExplore);
+      document.getElementById(id).addEventListener('change', () => {
+        if (id === 'filterDistance') {
+          // keep radius in sync for convenience
+          const v = Number(document.getElementById('filterDistance').value);
+          selectedRadius = v;
+          document.querySelectorAll('.chip[data-radius]').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.radius) === v));
+          document.querySelectorAll('[data-radius-profile]').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.radiusProfile) === v));
+          const size = radiusSizeKm(v);
+          radiusCircle.style.width = size + 'px';
+          radiusCircle.style.height = size + 'px';
+        }
+        renderExplore();
+      });
+    });
+
+    // Initial render
+    setRadius(5);
+    renderExplore();
+    renderSaved();
+    renderOrganizer();
+    // Auto-scan once so the mockup immediately shows the requested "map + pop up card" experience.
+    setTimeout(() => { scan(); }, 350);
+  </script>
+</body>
+</html>
