@@ -1,0 +1,14 @@
+.git
+.next
+node_modules
+out
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+next-env.d.ts
+public/poster-scanner
+design
+design-references
+prototype
