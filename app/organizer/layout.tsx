@@ -11,10 +11,8 @@ export const metadata: Metadata = {
 export default function OrganizerLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <LangProvider>
-      <div className="org">
-        <Header />
-        <main className="org-wrap org-main">{children}</main>
-      </div>
+      <Header />
+      <main className="org-wrap org-main">{children}</main>
     </LangProvider>
   );
 }

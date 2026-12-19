@@ -9,6 +9,10 @@ const en = {
   organizer: "Organizer",
   studentView: "Student view",
   langLabel: "Language",
+  textSize: "Text size",
+  textNormal: "Normal text",
+  textLarge: "Large text",
+  textXL: "Extra large text",
   demoNote: "Demo data: these events are examples, saved in this browser only.",
   resetDemo: "Reset demo",
   demoReset: "Demo data reset.",
@@ -133,6 +137,10 @@ const ms: Dict = {
   organizer: "Penganjur",
   studentView: "Paparan pelajar",
   langLabel: "Bahasa",
+  textSize: "Saiz teks",
+  textNormal: "Teks biasa",
+  textLarge: "Teks besar",
+  textXL: "Teks sangat besar",
   demoNote: "Data demo: acara ini contoh sahaja, disimpan dalam pelayar ini sahaja.",
   resetDemo: "Set semula demo",
   demoReset: "Data demo telah ditetapkan semula.",
@@ -250,16 +258,28 @@ const ms: Dict = {
 
 const dicts: Record<Lang, Dict> = { en, ms };
 const KEY = "tazhunt.lang";
+const SCALE_KEY = "tazhunt.textScale";
+export const SCALES = [1, 1.15, 1.3] as const;
+export type Scale = (typeof SCALES)[number];
 
-const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void }>({ lang: "en", t: en, setLang: () => {} });
+const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void; scale: Scale; setScale: (s: Scale) => void }>({
+  lang: "en",
+  t: en,
+  setLang: () => {},
+  scale: 1,
+  setScale: () => {},
+});
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
+  const [scale, setScaleState] = useState<Scale>(1);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(KEY);
     if (saved === "ms" || saved === "en") setLangState(saved);
     else if (navigator.language?.toLowerCase().startsWith("ms")) setLangState("ms");
+    const s = Number(window.localStorage.getItem(SCALE_KEY));
+    if ((SCALES as readonly number[]).includes(s)) setScaleState(s as Scale);
   }, []);
 
   useEffect(() => {
@@ -270,8 +290,16 @@ export function LangProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     window.localStorage.setItem(KEY, l);
   };
+  const setScale = (s: Scale) => {
+    setScaleState(s);
+    window.localStorage.setItem(SCALE_KEY, String(s));
+  };
 
-  return <Ctx.Provider value={{ lang, t: dicts[lang], setLang }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ lang, t: dicts[lang], setLang, scale, setScale }}>
+      <div className="org" style={{ "--org-scale": scale } as React.CSSProperties}>{children}</div>
+    </Ctx.Provider>
+  );
 }
 
 export const useLang = () => useContext(Ctx);
@@ -281,6 +309,21 @@ export function errorText(t: Dict, code: string | undefined) {
   if (code === "not_found") return t.errNotFound;
   if (code === "invalid_state") return t.errInvalidState;
   return t.errGeneric;
+}
+
+export function TextSizeSwitch() {
+  const { t, scale, setScale } = useLang();
+  const labels = [t.textNormal, t.textLarge, t.textXL];
+  return (
+    <div className="org-size" role="group" aria-label={t.textSize}>
+      <span className="org-size__label" aria-hidden="true">{t.textSize}</span>
+      {SCALES.map((s, i) => (
+        <button key={s} type="button" aria-pressed={scale === s} aria-label={labels[i]} title={labels[i]} onClick={() => setScale(s)} style={{ fontSize: 15 + i * 4 }}>
+          A
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export function LangSwitch() {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LangSwitch, useLang } from "./i18n";
+import { LangSwitch, TextSizeSwitch, useLang } from "./i18n";
 import { Logo } from "./ui";
 
 export default function Header() {
@@ -15,6 +15,7 @@ export default function Header() {
           <span className="org-brand__tag">{t.organizer}</span>
         </Link>
         <div className="org-header__right">
+          <TextSizeSwitch />
           <LangSwitch />
           <Link href="/" className="org-nav__link">{t.studentView}</Link>
         </div>
