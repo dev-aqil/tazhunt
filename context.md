@@ -375,7 +375,7 @@ Use realistic but clearly labelled demo data; real mosque partnerships are not r
 ### 6.2 Location and routing [Direction]
 
 - Two anchors: current location and chosen university; manual fallback always available.
-- Radius filtering: 1/3/5/10 km; distance computed from anchor to venue coordinates.
+- The travel map exposes 1/5/15 km radius presets; straight-line radius filtering is applied locally for all supported venue data. The existing events API retains its original 1/3/5/10 km query options until a shared contract update is coordinated.
 - Do not build a navigation engine. Use a routing/map provider; open directions in an established map app when in-app routing isn't available.
 - Show ETA only when the provider returns one. Prefer a provider supporting the relevant modes; verify Malaysian coverage, especially for public transport and motorcycle.
 - Suggested **[Suggested]:** emphasize public transport in ordering while still supporting all modes (owner chose "all" for MVP).
@@ -585,7 +585,7 @@ Finalists present for 4 minutes followed by 2 minutes of Q&A. See the official s
 
 The existing Next.js App Router, React and TypeScript project is the frontend foundation. Build student and organizer views in the same repository and use one shared HTTP API. The student interface is mobile-first and may be installed as a PWA once PWA setup is implemented. The organizer interface is responsive for desktop and mobile. A separate presentation route can be added during the final sprint.
 
-Managed Supabase PostgreSQL, Auth and Storage are the confirmed backend. Blakie (idrisharis12) owns Supabase project creation, migrations, permissions and the shared event APIs in issue #7. The HTTP contract below is independent of the backend implementation. Google Maps Platform is the proposed routing provider; confirm successful route responses for the pilot area. Select the poster vision provider with the owner of #6.
+Managed Supabase PostgreSQL, Auth and Storage are the confirmed backend. Blakie (idrisharis12) owns Supabase project creation, migrations, permissions and the shared event APIs in issue #7. The HTTP contract below is independent of the backend implementation. Issue #4 uses OpenStreetMap map tiles with visible attribution and Valhalla for walking, motorcycle and car route estimates. For local testing, the public Valhalla endpoint is best-effort; configure VALHALLA_BASE_URL for another compatible service. The local travel screen is /travel and uses curated Sunway and Seksyen 3 Bangi venue locations. Select the poster vision provider with the owner of #6.
 
 - `app/(student)/`: future shared student layout and routes `/`, `/nearby`, `/events/[id]`, `/events/[id]/travel`, `/saved` and `/profile`. Coordinate moving the existing mobile shell into the group before adding routes under it.
 - `app/organizer/`: organizer dashboard and event editing screens, owned by #5.

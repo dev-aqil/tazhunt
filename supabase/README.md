@@ -14,3 +14,5 @@ Replace the placeholder with the actual UUID. Do not give students an organizati
 4. Verify students can discover and save events, organizers can create a draft, publish, confirm, edit and cancel it, and a cancelled event cannot be reconfirmed. Check that ordinary students cannot edit events and that public Supabase requests cannot read `confirmed_by`.
 
 No service-role key is needed by the public application. Do not commit credentials.
+
+Open /organizer and sign in with the demo organizer account. When the public Supabase URL and key are configured at build time, the dashboard uses the real API automatically. Set NEXT_PUBLIC_USE_API=false only for the labelled browser-only demo. Rebuild after changing public environment variables.
