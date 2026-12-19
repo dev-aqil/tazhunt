@@ -11,6 +11,7 @@ Built by team **6ix7even** for the Conf Muslim '26 Hackathon.
 - **Student app:** https://tazhunt.sheikhaqil.com/
 - **Mosque dashboard:** https://tazhunt.sheikhaqil.com/organizer
 - **Demo video:** https://youtu.be/qfAk5n79wZk
+- **Pitch slides:** [docs/pitch/TazHunt_pitch.pdf](docs/pitch/TazHunt_pitch.pdf)
 
 > The live demo uses sample events. Changes are saved only in your browser, so open both pages in the same browser to see a mosque's confirmation appear for students.
 
