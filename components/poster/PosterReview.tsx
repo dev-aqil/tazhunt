@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { EventInput, Venue } from "../../lib/contracts";
 import { toEventInput, validatePosterForm, type PosterForm, type PosterFormErrors } from "../../lib/poster/form";
 import { formatTime, MINUTES_AFTER_PRAYER, PRAYER_LABELS, PRAYER_ZONE_LABEL, type PrayerName } from "../../lib/poster/prayer";
+import { describeLocation, matchVenue, type PosterLocation } from "../../lib/poster/venue";
 import { usePrayerStartTime } from "./usePrayerStartTime";
 import styles from "./poster.module.css";
 
@@ -17,7 +18,7 @@ const NOTES: Record<ReviewMode, string> = {
 interface PosterReviewProps {
   mode: ReviewMode;
   initialForm: PosterForm;
-  posterVenueName: string | null;
+  posterLocation: PosterLocation;
   /** Set when the poster says "after <prayer>" instead of a clock time. */
   afterPrayer: PrayerName | null;
   /** Set when the poster shows no year, so the next upcoming date was used. */
@@ -48,7 +49,7 @@ function Field({ name, label, required = false, message, info, children }: Field
   );
 }
 
-export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, isYearAssumed, posterPreview, posterSafetyNote, venues, onBack, onSave }: PosterReviewProps) {
+export function PosterReview({ mode, initialForm, posterLocation, afterPrayer, isYearAssumed, posterPreview, posterSafetyNote, venues, onBack, onSave }: PosterReviewProps) {
   const [typedForm, setForm] = useState(initialForm);
   const [hasTypedTime, setHasTypedTime] = useState(false);
   const [errors, setErrors] = useState<PosterFormErrors>({});
@@ -63,6 +64,22 @@ export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, 
   /** A time filled in from JAKIM after a failed save clears its "missing" error. */
   const errorFor = (name: keyof PosterForm) => (name === "time" && form.time ? undefined : errors[name]);
 
+  const printedLocation = describeLocation(posterLocation);
+  const chosenVenue = venues.find((venue) => venue.id === form.venueId);
+
+  /** Compares the venue field with the location on the poster. */
+  function venueWarning(): string | undefined {
+    if (chosenVenue) {
+      return matchVenue(posterLocation, [chosenVenue]).venueId
+        ? undefined
+        : "This venue doesn't clearly match the location on the poster. Check it before saving.";
+    }
+    const { similarVenue } = matchVenue(posterLocation, venues);
+    return similarVenue
+      ? `${similarVenue.name} has a similar name, but its saved address is ${similarVenue.address}. Choose it only if it's the same place.`
+      : "We couldn't match this to one saved venue. Choose it if it's in the list. If not, it needs to be added to your venues first.";
+  }
+
   function messageFor(name: keyof PosterForm): string | undefined {
     if (name === "time" && prayer && !form.time) {
       if (!form.date) return `The poster says after ${PRAYER_LABELS[prayer]}. Add the date and we'll work out the time.`;
@@ -70,9 +87,9 @@ export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, 
         ? `The poster says after ${PRAYER_LABELS[prayer]}, but we couldn't get JAKIM's prayer times. Add the time here.`
         : `Getting the ${PRAYER_LABELS[prayer]} time from JAKIM…`;
     }
+    if (name === "venueId" && printedLocation) return venueWarning();
     if (errorFor(name)) return errorFor(name);
     if (!hasSuggestions || form[name] || initialForm[name]) return undefined;
-    if (name === "venueId" && posterVenueName) return `The poster says "${posterVenueName}". Choose the matching venue.`;
     return name === "speaker" ? "Not clear on the poster. Add it if you know it." : "Not clear on the poster. Add it here.";
   }
 
@@ -142,7 +159,8 @@ export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, 
           <Field name="time" label="Start time" required message={messageFor("time")} info={prayerInfo}>
             <input type="time" {...bind("time")} />
           </Field>
-          <Field name="venueId" label="Venue" required message={messageFor("venueId")}>
+          <Field name="venueId" label="Venue" required message={messageFor("venueId")} info={chosenVenue && `Saved address: ${chosenVenue.address}`}>
+            {printedLocation && <p className={styles.printed}><b>On the poster:</b> {printedLocation}</p>}
             <select {...bind("venueId")}>
               <option value="">Choose a venue</option>
               {venues.map((venue) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}

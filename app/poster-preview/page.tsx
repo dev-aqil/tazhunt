@@ -6,8 +6,10 @@ import type { EventInput, Venue } from "../../lib/contracts";
 
 /** Temporary page for reviewing issue #6. Remove it once the organizer dashboard (#5) uses PosterImport. */
 const DEMO_VENUES: Venue[] = [
-  { id: "demo-as-salam", name: "Masjid As-Salam (demo)", address: "Demo address", latitude: 3.07, longitude: 101.6, photoUrl: null },
-  { id: "demo-al-ikhlas", name: "Surau Al-Ikhlas (demo)", address: "Demo address", latitude: 3.06, longitude: 101.61, photoUrl: null },
+  { id: "demo-shas", name: "[DEMO] Masjid Sultan Haji Ahmad Shah (SHAS)", address: "Jalan Gombak, 53100 Kuala Lumpur", latitude: 3.2508, longitude: 101.7346, photoUrl: null },
+  { id: "demo-hidayah", name: "[DEMO] Surau Al-Hidayah Taman Melati", address: "Jalan Taman Melati 1, 53100 Kuala Lumpur", latitude: 3.2204, longitude: 101.7219, photoUrl: null },
+  { id: "demo-muttaqin", name: "[DEMO] Masjid Al-Muttaqin Wangsa Melawati", address: "Jalan Wangsa Melawati 1, 53300 Kuala Lumpur", latitude: 3.2145, longitude: 101.7418, photoUrl: null },
+  { id: "demo-dewan", name: "[DEMO] Dewan Kuliah Utama (Campus Hall)", address: "Kampus Gombak, 53100 Kuala Lumpur", latitude: 3.2535, longitude: 101.7372, photoUrl: null },
 ];
 
 export default function PosterPreviewPage() {

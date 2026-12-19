@@ -1,4 +1,4 @@
-import type { EventInput, PosterSuggestion, Venue } from "../contracts";
+import type { EventInput, PosterSuggestion } from "../contracts";
 
 export interface PosterForm {
   title: string;
@@ -15,22 +15,13 @@ export const EMPTY_POSTER_FORM: PosterForm = {
   title: "", speaker: "", date: "", time: "", venueId: "", description: "",
 };
 
-const normalizeName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-
-/** Matches only an identical name that belongs to one venue. Anything else is the organizer's choice. */
-export function matchVenueId(venueName: string | null, venues: Venue[]): string {
-  if (!venueName) return "";
-  const matches = venues.filter((venue) => normalizeName(venue.name) === normalizeName(venueName));
-  return matches.length === 1 ? matches[0].id : "";
-}
-
-export function formFromSuggestion(suggestion: PosterSuggestion, venues: Venue[]): PosterForm {
+export function formFromSuggestion(suggestion: PosterSuggestion, venueId: string): PosterForm {
   return {
     title: suggestion.title ?? "",
     speaker: suggestion.speaker ?? "",
     date: suggestion.date ?? "",
     time: suggestion.time ?? "",
-    venueId: matchVenueId(suggestion.venueName, venues),
+    venueId,
     description: suggestion.description ?? "",
   };
 }

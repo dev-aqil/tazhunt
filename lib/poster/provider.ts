@@ -2,7 +2,7 @@ import type { PosterSuggestion } from "../contracts";
 import type { PosterType } from "./image";
 import { readWithIlmu } from "./ilmu";
 import { prayerFromTimeText, type PrayerName } from "./prayer";
-import { resolvePrintedDate, toPosterSuggestion } from "./suggestion";
+import { cleanText, MAX_SHORT_TEXT, resolvePrintedDate, toPosterSuggestion } from "./suggestion";
 
 export interface PosterImage {
   bytes: Uint8Array;
@@ -12,6 +12,8 @@ export interface PosterImage {
 /** The shared suggestion, plus the prayer when the poster says "after <prayer>" instead of a clock time. */
 export interface PosterReading extends PosterSuggestion {
   afterPrayer: PrayerName | null;
+  /** Hall, street and area, for checking that the chosen venue is the right place. */
+  venueAddress: string | null;
   /** The poster shows no year, so the next upcoming date was used. */
   isYearAssumed: boolean;
 }
@@ -33,7 +35,8 @@ const DEMO_RESULT = {
   year: 2027,
   time: null,
   timeText: "Selepas Maghrib",
-  venueName: "Masjid As-Salam (demo)",
+  venueName: "Masjid Sultan Haji Ahmad Shah (demo)",
+  venueAddress: "Jalan Gombak, Kuala Lumpur",
   description: null,
 };
 
@@ -44,7 +47,8 @@ function toPosterReading(raw: unknown): PosterReading {
   // A clock time must really be printed. It always wins over the prayer rule.
   const hasPrintedTime = typeof fields.timeText === "string" && /\d/.test(fields.timeText);
   const suggestion = toPosterSuggestion({ ...fields, date, time: hasPrintedTime ? fields.time : null });
-  return { ...suggestion, isYearAssumed, afterPrayer: suggestion.time ? null : prayerFromTimeText(fields.timeText) };
+  const venueAddress = cleanText(fields.venueAddress, MAX_SHORT_TEXT);
+  return { ...suggestion, venueAddress, isYearAssumed, afterPrayer: suggestion.time ? null : prayerFromTimeText(fields.timeText) };
 }
 
 const malaysiaToday = () => new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);

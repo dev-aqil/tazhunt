@@ -37,6 +37,8 @@
 .root .hint:not(:empty) { margin-top: 4px; color: var(--muted); font-size: 14px; }
 .root .field[data-flagged="true"] .hint { color: #824706; }
 
+.root .printed { margin-bottom: 8px; overflow-wrap: anywhere; }
+
 .root .error:not(:empty) { margin-top: 12px; color: #a32d2d; font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .actions .primary { flex: 1 1 200px; }

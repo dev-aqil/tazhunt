@@ -1,9 +1,9 @@
 import type { PosterSuggestion } from "../contracts";
 
-const MAX_SHORT_TEXT = 200;
+export const MAX_SHORT_TEXT = 200;
 const MAX_DESCRIPTION = 2000;
 
-function cleanText(value: unknown, maxLength: number): string | null {
+export function cleanText(value: unknown, maxLength: number): string | null {
   if (typeof value !== "string") return null;
   return value.trim().slice(0, maxLength) || null;
 }

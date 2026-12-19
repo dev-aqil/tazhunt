@@ -14,8 +14,9 @@ Reply with one JSON object with exactly these keys:
 - "day", "month", "year": numbers from that date. "year" is null when no year is printed
 - "timeText": the time exactly as printed, for example "8.30 malam" or "Selepas Maghrib"
 - "time": the start time as 24-hour HH:MM, only when a clock time is printed
-- "venueName": the venue name only, without its address
-- "description": the topic or other useful details for people attending, in the poster's own words. Leave out payment details and phone numbers
+- "venueName": the mosque, surau, building or hall where the event takes place, copied in full. Look everywhere, including beside a location pin, after words such as Tempat, Lokasi, Bertempat or Venue, in the header or logo, and in the footer. If only a hall or room is given and the poster also names the organizing mosque or surau, use that mosque or surau here
+- "venueAddress": all other location details printed: hall or room, floor, street, area, postcode, city and state, joined with commas
+- "description": the topic or other useful details for people attending, in the poster's own words. Leave out the venue, payment details and phone numbers
 
 If the image is not an event poster, use null for every key.`;
 

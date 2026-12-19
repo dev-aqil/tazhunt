@@ -7,6 +7,7 @@ import { EMPTY_POSTER_FORM, formFromSuggestion, type PosterForm } from "../../li
 import { posterFileError } from "../../lib/poster/image";
 import type { PrayerName } from "../../lib/poster/prayer";
 import { protectPoster, type ProtectedPoster } from "../../lib/poster/protect";
+import { matchVenue, type PosterLocation } from "../../lib/poster/venue";
 import { PosterReview, type ReviewMode } from "./PosterReview";
 import { PosterUpload } from "./PosterUpload";
 import styles from "./poster.module.css";
@@ -22,12 +23,12 @@ interface PosterImportProps {
 interface Review {
   mode: ReviewMode;
   form: PosterForm;
-  venueName: string | null;
+  location: PosterLocation;
   afterPrayer: PrayerName | null;
   isYearAssumed: boolean;
 }
 
-const EMPTY_REVIEW = { form: EMPTY_POSTER_FORM, venueName: null, afterPrayer: null, isYearAssumed: false };
+const EMPTY_REVIEW = { form: EMPTY_POSTER_FORM, location: { venueName: null, venueAddress: null }, afterPrayer: null, isYearAssumed: false };
 
 function safetyNote({ hasBlurredQr, hasBlurredBankDetails }: ProtectedPoster): string {
   const blurred = [hasBlurredQr && "a QR code", hasBlurredBankDetails && "bank details"].filter(Boolean).join(" and ");
@@ -87,7 +88,7 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
     }
     setPoster(checked);
     setReview(result.kind === "read"
-      ? { mode: result.isDemo ? "demo" : "ai", form: formFromSuggestion(result.suggestion, venues), venueName: result.suggestion.venueName, afterPrayer: result.suggestion.afterPrayer, isYearAssumed: result.suggestion.isYearAssumed }
+      ? { mode: result.isDemo ? "demo" : "ai", form: formFromSuggestion(result.suggestion, matchVenue(result.suggestion, venues).venueId), location: result.suggestion, afterPrayer: result.suggestion.afterPrayer, isYearAssumed: result.suggestion.isYearAssumed }
       : { ...EMPTY_REVIEW, mode: "unavailable" });
   }
 
@@ -114,7 +115,7 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
         <PosterReview
           mode={review.mode}
           initialForm={review.form}
-          posterVenueName={review.venueName}
+          posterLocation={review.location}
           afterPrayer={review.afterPrayer}
           isYearAssumed={review.isYearAssumed}
           posterPreview={posterPreview}
