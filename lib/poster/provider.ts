@@ -37,7 +37,7 @@ const DEMO_RESULT = {
   timeText: "Selepas Maghrib",
   venueName: "Masjid Sultan Haji Ahmad Shah (demo)",
   venueAddress: "Jalan Gombak, Kuala Lumpur",
-  description: null,
+  description: "Kuliah Maghrib bersama Ustaz Mirza bin Ahmad. (demo)",
 };
 
 /** Checks raw AI output. The organizer still reviews everything before saving. */

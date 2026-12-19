@@ -16,7 +16,9 @@ Reply with one JSON object with exactly these keys:
 - "time": the start time as 24-hour HH:MM, only when a clock time is printed
 - "venueName": the mosque, surau, building or hall where the event takes place, copied in full. Look everywhere, including beside a location pin, after words such as Tempat, Lokasi, Bertempat or Venue, in the header or logo, and in the footer. If only a hall or room is given and the poster also names the organizing mosque or surau, use that mosque or surau here
 - "venueAddress": all other location details printed: hall or room, floor, street, area, postcode, city and state, joined with commas
-- "description": the topic or other useful details for people attending, in the poster's own words. Leave out the venue, payment details and phone numbers
+- "language": "Malay" or "English", whichever the poster mostly uses
+- "extraDetails": a list of phrases copied exactly from the poster that tell people more about the event, such as its topic or who is invited. Use an empty list if there are none
+- "description": a short summary of one or two plain sentences, at most 40 words. A Malay poster gets a fully Malay summary and an English poster gets a fully English one, keeping names and titles as printed. Say what the event is and who is speaking, then only what "extraDetails" says. Do not add anything that is not printed, such as entry fees, food or who may attend. Leave out the date, time, venue, payment details and phone numbers, because they are shown separately
 
 If the image is not an event poster, use null for every key.`;
 

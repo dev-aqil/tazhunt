@@ -101,6 +101,10 @@ export function PosterReview({ mode, initialForm, posterLocation, afterPrayer, i
     ? "The poster doesn't show a year, so we used the next upcoming date. Check it."
     : undefined;
 
+  const summaryInfo = mode === "ai" && form.description && form.description === initialForm.description
+    ? "A short summary written by AI from the poster. Check it's right."
+    : undefined;
+
   const bind = (name: keyof PosterForm) => ({
     id: `poster-${name}`,
     name,
@@ -166,7 +170,7 @@ export function PosterReview({ mode, initialForm, posterLocation, afterPrayer, i
               {venues.map((venue) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}
             </select>
           </Field>
-          <Field name="description" label="Description">
+          <Field name="description" label="Description" info={summaryInfo}>
             <textarea rows={3} maxLength={2000} {...bind("description")} />
           </Field>
         </div>
