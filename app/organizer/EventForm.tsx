@@ -3,10 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import type { EventInput, PosterSuggestion, TazkirahEvent, Venue } from "../../lib/contracts";
+import type { EventInput, TazkirahEvent, Venue } from "../../lib/contracts";
 import { StoreError, USE_API, createEvent, extractPoster, getOrganizerEvent, listVenues, runAction, toIso, updateEvent } from "../../lib/organizer/store";
 import { errorText, useLang, type Dict } from "./i18n";
 import { isValidDateYmd } from "../../lib/validation";
+import type { PosterReading } from "../../lib/poster/provider";
+import { protectPoster } from "../../lib/poster/protect";
+import { describeLocation, matchVenue } from "../../lib/poster/venue";
+import { PRAYER_LABELS, PRAYER_ZONE_LABEL, type PrayerName } from "../../lib/poster/prayer";
+import { usePrayerStartTime } from "../../components/poster/usePrayerStartTime";
 import { Icon, StatusBadge, longDate, toInputs } from "./ui";
 
 interface Fields {
@@ -67,7 +72,7 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
   const savedDraft = useRef<TazkirahEvent | null>(null);
   const posterRequest = useRef(0);
   const fieldEdits = useRef<Partial<Record<keyof Fields, number>>>({});
-  const [f, setF] = useState<Fields>(() => {
+  const [fields, setF] = useState<Fields>(() => {
     if (!existing) return empty;
     const s = toInputs(existing.startsAt);
     const e = toInputs(existing.endsAt);
@@ -83,11 +88,17 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
     };
   });
 
+  const [prayer, setPrayer] = useState<PrayerName | null>(null);
+  const prayerStart = usePrayerStartTime(prayer, fields.date);
+  const f = prayer ? { ...fields, start: prayerStart?.startTime ?? "" } : fields;
+  const [posterChecked, setPosterChecked] = useState(false);
+
   useEffect(() => {
     listVenues().then(setVenues).catch(() => setFormError(() => (d: Dict) => d.errVenues));
   }, []);
 
   const set = (k: keyof Fields) => (ev: { target: { value: string } }) => {
+    if (k === "start") setPrayer(null);
     fieldEdits.current[k] = (fieldEdits.current[k] ?? 0) + 1;
     setF((p) => ({ ...p, [k]: ev.target.value }));
     if (errors[k]) setErrors((p) => ({ ...p, [k]: undefined }));
@@ -99,7 +110,7 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
   async function onPoster(file: File | undefined) {
     if (!file || submitting.current) return;
     const request = ++posterRequest.current;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size === 0 || file.size > 5 * 1024 * 1024) {
       setExtract({ state: "idle" });
       setFormError(() => (d: Dict) => d.errImage);
       return;
@@ -109,19 +120,23 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
     setExtract({ state: "loading" });
     setStep("details");
 
+    let checked: File;
     try {
-      const preview = await shrink(file);
+      checked = (await protectPoster(file)).poster;
+      if (request !== posterRequest.current) return;
+      const preview = await shrink(checked);
       if (request !== posterRequest.current) return;
       setPoster(preview);
+      setPosterChecked(true);
     } catch {
       if (request !== posterRequest.current) return;
       setExtract({ state: "idle" });
-      setFormError(() => (d: Dict) => d.errImageDecode);
+      setFormError(() => (d: Dict) => d.errPosterCheck);
       return;
     }
 
     try {
-      const result = await extractPoster(file);
+      const result = await extractPoster(checked);
       if (request !== posterRequest.current) return;
       applySuggestion(result.suggestion, result.demo, editsAtStart);
     } catch {
@@ -129,7 +144,7 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
     }
   }
 
-  function applySuggestion(s: PosterSuggestion, demo: boolean, editsAtStart: Partial<Record<keyof Fields, number>>) {
+  function applySuggestion(s: PosterReading, demo: boolean, editsAtStart: Partial<Record<keyof Fields, number>>) {
     const next: Partial<Fields> = {};
     const hints: Hint[] = [];
     const suggest = (field: keyof Fields, value: string) => {
@@ -137,16 +152,20 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
     };
     if (s.title) suggest("title", s.title);
     if (s.speaker) suggest("speaker", s.speaker);
-    if (s.description) suggest("description", s.description);
+    if (s.description) { suggest("description", s.description); hints.push((d) => d.posterSummary); }
     if (s.date && isValidDateYmd(s.date)) suggest("date", s.date);
     else if (s.date) { const x = s.date; hints.push((d) => d.hintDate(x)); }
+    if (s.isYearAssumed) hints.push((d) => d.posterYear);
+    if (fieldEdits.current.start === editsAtStart.start) {
+      setPrayer(s.afterPrayer);
+      if (s.afterPrayer) suggest("start", "");
+    }
     if (s.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)) suggest("start", s.time);
     else if (s.time) { const x = s.time; hints.push((d) => d.hintTime(x)); }
     if (s.venueName) {
-      const normalize = (name: string) => name.toLowerCase().replace(/^\[demo\]\s*|\s*\(demo\)$/g, "").trim();
-      const matches = venues.filter((v) => normalize(v.name) === normalize(s.venueName!));
-      if (matches.length === 1) suggest("venueId", matches[0].id);
-      else { const x = s.venueName; hints.push((d) => d.hintVenue(x)); }
+      const venue = matchVenue(s, venues);
+      if (venue) suggest("venueId", venue.id);
+      else { const x = describeLocation(s); hints.push((d) => d.hintVenue(x)); suggest("venueId", ""); }
     }
     setF((p) => ({ ...p, ...next }));
     setExtract({ state: "found", fields: Object.keys(next) as (keyof Fields)[], hints, demo });
@@ -312,6 +331,8 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
             {extract.state === "found" && extract.demo && (
               <p className="org-banner org-banner--warn" role="status">{t.posterDemo}</p>
             )}
+            {posterChecked && <p className="org-help">{t.posterSafety}</p>}
+            {prayer && <p className="org-banner org-banner--info" role="status">{t.posterPrayer(PRAYER_LABELS[prayer], PRAYER_ZONE_LABEL)} {prayerStart === null && t.posterPrayerFailed}</p>}
             {extract.state === "found" && (
               <div className="org-banner org-banner--info" role="status">
                 <Icon name="scan" />

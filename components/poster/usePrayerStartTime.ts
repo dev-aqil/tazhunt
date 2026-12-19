@@ -4,6 +4,7 @@ import type { PrayerName, PrayerStartTime } from "../../lib/poster/prayer";
 
 interface Lookup {
   date: string;
+  prayer: PrayerName;
   /** null when JAKIM's times could not be read. */
   result: PrayerStartTime | null;
 }
@@ -16,11 +17,11 @@ export function usePrayerStartTime(prayer: PrayerName | null, date: string): Pra
     if (!prayer || !date) return;
     const controller = new AbortController();
     requestPrayerStartTime(date, prayer, controller.signal).then((result) => {
-      if (!controller.signal.aborted) setLookup({ date, result });
+      if (!controller.signal.aborted) setLookup({ date, prayer, result });
     });
     return () => controller.abort();
   }, [prayer, date]);
 
   // An answer for an earlier date must never be shown for the current one.
-  return lookup?.date === date ? lookup.result : undefined;
+  return lookup?.date === date && lookup.prayer === prayer ? lookup.result : undefined;
 }
