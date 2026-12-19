@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "timezone": "Asia/Kuala_Lumpur",
+  "defaultRetryAttempts": 2,
+  "defaultRetryDelayMs": 500,
+  "sources": [
+    {
+      "id": "mssaas-public-post-sample",
+      "name": "Masjid Sultan Salahuddin Abdul Aziz Shah (public FB post)",
+      "type": "facebook_url_og",
+      "enabled": true,
+      "url": "https://web.facebook.com/story.php?story_fbid=1157246733948159&id=100089885295843",
+      "organizationId": null,
+      "notes": "Public OpenGraph metadata only; posterUrl can be reviewed or passed to #6 extraction."
+    },
+    {
+      "id": "tazhunt-demo-masjid-graph",
+      "name": "TazHunt Demo Masjid (official Meta Graph API)",
+      "type": "facebook_page",
+      "enabled": true,
+      "pageIdEnv": "META_PAGE_ID",
+      "tokenEnv": "META_PAGE_ACCESS_TOKEN",
+      "graphVersionEnv": "META_GRAPH_VERSION",
+      "organizationId": null,
+      "notes": "Requires server-only META_PAGE_ID and META_PAGE_ACCESS_TOKEN env vars. Skipped gracefully when unset."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+name: Ingest Public Events
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every 6 hours (UTC)
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run event ingestion pipeline
+        env:
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v27.0' }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$NEXT_PUBLIC_SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            node scripts/ingest-events.mjs --push-supabase --out data/ingested-drafts.json
+          else
+            node scripts/ingest-events.mjs --out data/ingested-drafts.json
+          fi
+
+      - name: Upload ingestion draft artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ingested-drafts
+          path: data/ingested-drafts.json
+          retention-days: 7
