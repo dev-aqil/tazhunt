@@ -29,7 +29,7 @@ export default function NearbyTravel() {
   const [radius, setRadius] = useState<(typeof radii)[number]>(5);
   const [mode, setMode] = useState<RouteMode>("motorcycle");
   const [focused, setFocused] = useState(true);
-  const [controlsOpen, setControlsOpen] = useState(true);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [eventData, setEventData] = useState<TazkirahEvent[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -109,7 +109,7 @@ export default function NearbyTravel() {
 
   return (
     <div className={"travel-screen" + (controlsOpen ? "" : " controls-collapsed")}>
-      <header className="travel-heading"><div><span className="travel-wordmark">TazHunt</span><h1>Nearby</h1></div></header>
+      <header className="travel-heading"><h1>Nearby</h1></header>
       <div id="travel-controls" className="travel-controls" hidden={!controlsOpen}>
       <details className="travel-location">
         <summary aria-label="Choose location">
@@ -151,7 +151,11 @@ export default function NearbyTravel() {
       </button>
       <div className={"travel-map-shell" + (focused ? " focused" : "")}>
         <VenueMap origin={origin} radius={radius} venues={visibleVenues} selectedId={selected?.id ?? null} labels={labels} onSelect={selectVenue} />
-        <button className="map-toggle" onClick={() => setFocused(value => !value)} aria-label={focused ? "Collapse map" : "Expand map"}>{focused ? "Collapse" : "Expand map"}</button>
+        <button className="map-toggle" type="button" onClick={() => setFocused(value => !value)} aria-label={focused ? "Collapse map" : "Expand map"} title={focused ? "Collapse map" : "Expand map"} aria-expanded={focused}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={focused ? "M8 3v5H3 M16 3v5h5 M8 21v-5H3 M16 21v-5h5" : "M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5"} />
+          </svg>
+        </button>
       </div>
       {focused && selected && <section className="selected-venue" aria-live="polite">
         <div className="venue-title"><img src="/icons/nearby.png" alt="" width="22" height="22" /><div><h2>{selected.name}</h2><p>{selected.address}</p></div></div>

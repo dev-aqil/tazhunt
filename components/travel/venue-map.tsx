@@ -22,7 +22,7 @@ export default function VenueMap({ origin, radius, venues, selectedId, labels, o
     let map: Leaflet.Map | undefined;
     void import("leaflet").then(L => {
       if (disposed || !container.current) return;
-      map = L.map(container.current, { zoomControl: false, attributionControl: true }).setView([origin.latitude, origin.longitude], 13);
+      map = L.map(container.current, { zoomControl: false, attributionControl: true, minZoom: 9 }).setView([origin.latitude, origin.longitude], 13);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
@@ -45,6 +45,9 @@ export default function VenueMap({ origin, radius, venues, selectedId, labels, o
     const anchor = L.circleMarker([origin.latitude, origin.longitude], {
       radius: 10, color: "#ffffff", weight: 3, fillColor: "#075b50", fillOpacity: 1,
     }).addTo(map);
+    map.setMinZoom(9);
+    const fitZoom = map.getBoundsZoom(circle.getBounds(), false, L.point(32, 32));
+    map.setMinZoom(Math.max(9, Math.min(16, fitZoom) - 1));
     map.fitBounds(circle.getBounds(), { padding: [16, 16], maxZoom: 16 });
     return () => { circle.remove(); anchor.remove(); };
   }, [runtime, origin.latitude, origin.longitude, radius]);
