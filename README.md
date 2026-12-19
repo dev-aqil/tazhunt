@@ -20,20 +20,29 @@ Ceramah and tazkirah announcements are scattered across WhatsApp groups, Instagr
 
 ## What it does
 
-**For students**
+### For students
+
+![Five TazHunt student screens: upcoming events, nearby events by distance, travel times on a map, a confirmed event, and the attendance streak prototype](docs/images/features-student.jpg)
+
 - See upcoming events around a campus or your current location
 - Search by event, mosque or speaker, and filter by date and distance
 - See whether the mosque has confirmed the event
 - Compare walking, motorcycle and car travel times
 - Save events
+- Track attendance streaks and meal coupons (prototype)
 
-**For mosques**
+### For mosques
+
+![Four mosque dashboard screens: confirming an event, creating one from a poster, larger text, and light mode in Bahasa Melayu](docs/images/features-mosque.jpg)
+
 - Create, edit, publish, confirm and cancel events
 - Upload a poster and let AI suggest the details, which a person checks before publishing
 - Blur QR codes and bank details on posters in the browser, before upload
 - Use larger text, light or dark mode, and English or Bahasa Melayu
 
-**Event import:** a script collects public announcements from configured sources and saves them as drafts for a person to review. It never publishes them.
+### Event import
+
+A script collects public announcements from configured sources and saves them as drafts for a person to review. It never publishes them.
 
 ## What is real and what is a demo
 
