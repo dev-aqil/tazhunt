@@ -23,6 +23,7 @@ import {
   deduplicateCandidates,
   fetchFacebookPageGraph,
   fetchFacebookUrlOg,
+  fetchWordpressJson,
   matchKnownVenueId,
   withRetry,
 } from "../lib/ingestion.mjs";
@@ -82,6 +83,10 @@ async function runSource(source, config, retrievedAt) {
   }
   if (source.type === "facebook_page") {
     return withRetry(() => fetchFacebookPageGraph(source, process.env, retrievedAt), retryOpts);
+  }
+  if (source.type === "wordpress_json") {
+    const items = await withRetry(() => fetchWordpressJson(source, retrievedAt), retryOpts);
+    return { skipped: false, reason: null, items };
   }
   return { skipped: true, reason: `Unsupported source type: ${source.type}`, items: [] };
 }

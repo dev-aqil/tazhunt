@@ -5,6 +5,17 @@
   "defaultRetryDelayMs": 500,
   "sources": [
     {
+      "id": "mssaas-official-wp",
+      "name": "Masjid Sultan Salahuddin Abdul Aziz Shah (official WordPress API)",
+      "type": "wordpress_json",
+      "enabled": true,
+      "url": "https://www.mssaas.gov.my/wp-json/wp/v2/posts?_embed=1&per_page=10",
+      "venueName": "Masjid Sultan Salahuddin Abdul Aziz Shah",
+      "keywords": ["kuliah", "tazkirah", "ceramah", "majlis", "kelas", "daurah", "diskusi", "wacana", "tafsir", "forum", "bengkel", "dhuha", "maghrib", "subuh", "isyak"],
+      "organizationId": null,
+      "notes": "Official Malaysian mosque website exposing public WordPress REST JSON with permanent poster image URLs."
+    },
+    {
       "id": "mssaas-public-post-sample",
       "name": "Masjid Sultan Salahuddin Abdul Aziz Shah (public FB post)",
       "type": "facebook_url_og",

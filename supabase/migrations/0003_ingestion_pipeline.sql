@@ -4,7 +4,7 @@
 
 alter table public.events
   add column if not exists source_type text
-    check (source_type is null or source_type in ('organizer', 'facebook_page', 'facebook_url_og', 'ical', 'rss', 'poster_ai')),
+    check (source_type is null or source_type in ('organizer', 'facebook_page', 'facebook_url_og', 'wordpress_json', 'ical', 'rss', 'poster_ai')),
   add column if not exists source_url text,
   add column if not exists source_hash text,
   add column if not exists retrieved_at timestamptz;
