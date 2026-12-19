@@ -6,6 +6,7 @@ import type { EventAction, TazkirahEvent } from "../../lib/contracts";
 import { DEMO_ORG, StoreError, USE_API, listOrganizerEvents, resetDemoData, runAction } from "../../lib/organizer/store";
 import { errorText, useLang, type Dict } from "./i18n";
 import { Icon, StatusBadge, dateParts } from "./ui";
+import { useOrganizerOrganizations } from "./OrganizerGate";
 
 type Tab = "upcoming" | "drafts" | "closed";
 type Toast = { text: (t: Dict) => string; kind: "ok" | "error" };
@@ -19,6 +20,7 @@ const DONE: Record<string, (t: Dict) => string> = {
 
 export default function OrganizerDashboard() {
   const { t } = useLang();
+  const organizations = useOrganizerOrganizations();
   const [events, setEvents] = useState<TazkirahEvent[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [tab, setTab] = useState<Tab>("upcoming");
@@ -91,7 +93,7 @@ export default function OrganizerDashboard() {
     closed: sorted.filter((e) => e.status === "cancelled" || e.status === "completed" || (e.status !== "draft" && isPast(e))),
   };
   const needConfirm = groups.upcoming.filter((e) => e.status !== "confirmed").length;
-  const org = events?.[0]?.organization ?? DEMO_ORG;
+  const org = USE_API ? (organizations.length === 1 ? organizations[0] : null) : DEMO_ORG;
   const list = groups[tab];
 
   return (
@@ -112,12 +114,12 @@ export default function OrganizerDashboard() {
         </div>
         <div className="org-hero__text">
           <p className="org-eyebrow">{t.mosqueDashboard}</p>
-          <h1 id="org-name">{org.name}</h1>
-          {org.verified ? (
+          <h1 id="org-name">{org?.name ?? t.organizer}</h1>
+          {org && (org.verified ? (
             <p className="org-verified"><Icon name="shield" size={18} /> {t.verified}</p>
           ) : (
             <p className="org-verified org-verified--pending"><Icon name="clock" size={18} /> {t.verificationPending}</p>
-          )}
+          ))}
         </div>
         <Link href="/organizer/events/new" className="org-btn org-btn--primary org-btn--lg">
           <Icon name="plus" size={22} /> {t.addEvent}
@@ -192,6 +194,7 @@ export default function OrganizerDashboard() {
                 <div className="org-card__body">
                   <p className="org-meta"><Icon name="clock" size={16} /> <span className="sr-only">{p.weekday} {p.day} {p.month}, </span>{p.time}</p>
                   <h2 className="org-card__title">{e.title}</h2>
+                  {USE_API && organizations.length > 1 && <p className="org-meta">{e.organization.name}</p>}
                   {e.speaker && <p className="org-meta"><Icon name="user" size={16} /> {e.speaker}</p>}
                   <p className="org-meta"><Icon name="pin" size={16} /> {e.venue.name}</p>
                   <div className="org-card__status"><StatusBadge event={e} /></div>

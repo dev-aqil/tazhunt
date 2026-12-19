@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { EventInput, PosterSuggestion, TazkirahEvent, Venue } from "../../lib/contracts";
-import { StoreError, USE_API, createEvent, extractPoster, listVenues, runAction, toIso, updateEvent } from "../../lib/organizer/store";
+import { StoreError, USE_API, createEvent, extractPoster, getOrganizerEvent, listVenues, runAction, toIso, updateEvent } from "../../lib/organizer/store";
 import { errorText, useLang, type Dict } from "./i18n";
+import { isValidDateYmd } from "../../lib/validation";
 import { Icon, StatusBadge, longDate, toInputs } from "./ui";
 
 interface Fields {
@@ -23,7 +24,7 @@ type ErrKey = "errTitle" | "errDate" | "errStart" | "errEnd" | "errVenue";
 type Errors = Partial<Record<keyof Fields, ErrKey>>;
 type Step = "poster" | "details";
 type Hint = (t: Dict) => string;
-type Extract = { state: "idle" } | { state: "loading" } | { state: "found"; fields: (keyof Fields)[]; hints: Hint[] } | { state: "unavailable" };
+type Extract = { state: "idle" } | { state: "loading" } | { state: "found"; fields: (keyof Fields)[]; hints: Hint[]; demo: boolean } | { state: "unavailable" };
 // Messages are stored as functions so they follow the language switch.
 type Msg = (t: Dict) => string;
 
@@ -62,6 +63,10 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<Msg | null>(null);
   const [saving, setSaving] = useState<"publish" | "draft" | "save" | null>(null);
+  const submitting = useRef(false);
+  const savedDraft = useRef<TazkirahEvent | null>(null);
+  const posterRequest = useRef(0);
+  const fieldEdits = useRef<Partial<Record<keyof Fields, number>>>({});
   const [f, setF] = useState<Fields>(() => {
     if (!existing) return empty;
     const s = toInputs(existing.startsAt);
@@ -83,50 +88,74 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
   }, []);
 
   const set = (k: keyof Fields) => (ev: { target: { value: string } }) => {
+    fieldEdits.current[k] = (fieldEdits.current[k] ?? 0) + 1;
     setF((p) => ({ ...p, [k]: ev.target.value }));
     if (errors[k]) setErrors((p) => ({ ...p, [k]: undefined }));
+    setExtract((previous) => previous.state === "found"
+      ? { ...previous, fields: previous.fields.filter((field) => field !== k) }
+      : previous);
   };
 
   async function onPoster(file: File | undefined) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (!file || submitting.current) return;
+    const request = ++posterRequest.current;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setExtract({ state: "idle" });
       setFormError(() => (d: Dict) => d.errImage);
       return;
     }
+    const editsAtStart = { ...fieldEdits.current };
     setFormError(null);
-    setPoster(await shrink(file));
     setExtract({ state: "loading" });
     setStep("details");
+
     try {
-      applySuggestion(await extractPoster(file));
+      const preview = await shrink(file);
+      if (request !== posterRequest.current) return;
+      setPoster(preview);
     } catch {
-      setExtract({ state: "unavailable" });
+      if (request !== posterRequest.current) return;
+      setExtract({ state: "idle" });
+      setFormError(() => (d: Dict) => d.errImageDecode);
+      return;
+    }
+
+    try {
+      const result = await extractPoster(file);
+      if (request !== posterRequest.current) return;
+      applySuggestion(result.suggestion, result.demo, editsAtStart);
+    } catch {
+      if (request === posterRequest.current) setExtract({ state: "unavailable" });
     }
   }
 
-  function applySuggestion(s: PosterSuggestion) {
+  function applySuggestion(s: PosterSuggestion, demo: boolean, editsAtStart: Partial<Record<keyof Fields, number>>) {
     const next: Partial<Fields> = {};
-    const filled: (keyof Fields)[] = [];
     const hints: Hint[] = [];
-    if (s.title) { next.title = s.title; filled.push("title"); }
-    if (s.speaker) { next.speaker = s.speaker; filled.push("speaker"); }
-    if (s.description) { next.description = s.description; filled.push("description"); }
-    // Only accept unambiguous formats; otherwise show the raw text as a hint, never guess.
-    if (s.date && /^\d{4}-\d{2}-\d{2}$/.test(s.date)) { next.date = s.date; filled.push("date"); } else if (s.date) { const x = s.date; hints.push((d) => d.hintDate(x)); }
-    if (s.time && /^\d{2}:\d{2}$/.test(s.time)) { next.start = s.time; filled.push("start"); } else if (s.time) { const x = s.time; hints.push((d) => d.hintTime(x)); }
+    const suggest = (field: keyof Fields, value: string) => {
+      if (fieldEdits.current[field] === editsAtStart[field]) next[field] = value;
+    };
+    if (s.title) suggest("title", s.title);
+    if (s.speaker) suggest("speaker", s.speaker);
+    if (s.description) suggest("description", s.description);
+    if (s.date && isValidDateYmd(s.date)) suggest("date", s.date);
+    else if (s.date) { const x = s.date; hints.push((d) => d.hintDate(x)); }
+    if (s.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)) suggest("start", s.time);
+    else if (s.time) { const x = s.time; hints.push((d) => d.hintTime(x)); }
     if (s.venueName) {
-      const name = s.venueName.toLowerCase();
-      const match = venues.find((v) => v.name.toLowerCase().includes(name) || name.includes(v.name.toLowerCase().replace(" (demo)", "")));
-      if (match) { next.venueId = match.id; filled.push("venueId"); } else { const x = s.venueName; hints.push((d) => d.hintVenue(x)); }
+      const normalize = (name: string) => name.toLowerCase().replace(/^\[demo\]\s*|\s*\(demo\)$/g, "").trim();
+      const matches = venues.filter((v) => normalize(v.name) === normalize(s.venueName!));
+      if (matches.length === 1) suggest("venueId", matches[0].id);
+      else { const x = s.venueName; hints.push((d) => d.hintVenue(x)); }
     }
     setF((p) => ({ ...p, ...next }));
-    setExtract({ state: "found", fields: filled, hints });
+    setExtract({ state: "found", fields: Object.keys(next) as (keyof Fields)[], hints, demo });
   }
 
   function validate(): Errors {
     const e: Errors = {};
     if (!f.title.trim()) e.title = "errTitle";
-    if (!f.date) e.date = "errDate";
+    if (!isValidDateYmd(f.date)) e.date = "errDate";
     if (!f.start) e.start = "errStart";
     if (f.end && f.start && f.end <= f.start) e.end = "errEnd";
     if (!f.venueId) e.venueId = "errVenue";
@@ -149,6 +178,7 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
 
   async function submit(mode: "publish" | "draft" | "save", ev?: FormEvent) {
     ev?.preventDefault();
+    if (submitting.current) return;
     setFormError(null);
     const e = validate();
     setErrors(e);
@@ -157,21 +187,44 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
       document.getElementById(`${uid}-${first}`)?.focus();
       return;
     }
+    submitting.current = true;
+    // Ignore any AI response after the organizer submits their reviewed values.
+    ++posterRequest.current;
+    if (extract.state === "loading") setExtract({ state: "idle" });
     setSaving(mode);
     try {
+      const input = toInput();
+      let updated: TazkirahEvent;
       if (existing) {
-        const updated = await updateEvent(existing.id, toInput());
-        if (mode === "publish" && updated.status === "draft") await runAction(existing.id, "publish");
-        const done = mode === "publish" ? "published" : updated.status === "changed" && existing.status !== "changed" ? "changed" : "updated";
-        router.push(`/organizer?done=${done}`);
+        updated = await updateEvent(existing.id, input);
+      } else if (savedDraft.current) {
+        // A previous publish may have succeeded even if its response was lost.
+        const latest = await getOrganizerEvent(savedDraft.current.id);
+        if (latest.status !== "draft") {
+          router.push("/organizer?done=" + (latest.status === "published" ? "published" : "updated"));
+          return;
+        }
+        updated = await updateEvent(latest.id, input);
+        savedDraft.current = updated;
       } else {
-        const created = await createEvent(toInput());
-        if (mode === "publish") await runAction(created.id, "publish");
-        router.push(`/organizer?done=${mode === "publish" ? "published" : "draft"}`);
+        updated = await createEvent(input);
+        savedDraft.current = updated;
       }
+      if (mode === "publish" && updated.status === "draft") {
+        await runAction(updated.id, "publish");
+      }
+      const done = mode === "publish" ? "published" : !editing ? "draft" :
+        updated.status === "changed" && existing?.status !== "changed" ? "changed" : "updated";
+      router.push(`/organizer?done=${done}`);
     } catch (err) {
       const code = err instanceof StoreError ? err.code : undefined;
-      setFormError(() => (d: Dict) => (code === "not_found" || code === "invalid_state" ? errorText(d, code) : d.errSave));
+      setFormError(() => (d: Dict) => {
+        if (savedDraft.current && mode === "publish") return d.errPublishRetry;
+        if (code === "UNAUTHORIZED" || code === "FORBIDDEN" || code === "EVENT_CONFLICT" || code === "not_found" || code === "invalid_state") return errorText(d, code);
+        return d.errSave;
+      });
+    } finally {
+      submitting.current = false;
       setSaving(null);
     }
   }
@@ -219,7 +272,7 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
           <h2 id="poster-h">{t.posterQ}</h2>
           <p className="org-lead">{t.posterLead}</p>
           <label className="org-drop">
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPoster(e.target.files?.[0])} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onPoster(e.target.files?.[0])} />
             <Icon name="upload" size={36} />
             <strong>{t.choosePoster}</strong>
             <span>{t.posterFormats}</span>
@@ -236,14 +289,15 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
             {poster ? (
               <>
                 <img src={poster} alt={t.posterAlt} />
+                {USE_API && poster.startsWith("data:") && <p className="org-help">{t.posterPreviewOnly}</p>}
                 <label className="org-btn org-btn--secondary org-btn--block">
-                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPoster(e.target.files?.[0])} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onPoster(e.target.files?.[0])} />
                   <Icon name="upload" /> {t.changePoster}
                 </label>
               </>
             ) : (
               <label className="org-drop org-drop--small">
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPoster(e.target.files?.[0])} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onPoster(e.target.files?.[0])} />
                 <Icon name="upload" size={28} />
                 <strong>{t.addPoster}</strong>
                 <span>{t.optionalShort}</span>
@@ -254,6 +308,9 @@ export default function EventForm({ existing }: { existing?: TazkirahEvent }) {
           <div className="org-form__fields">
             {extract.state === "loading" && (
               <p className="org-banner org-banner--info" role="status"><Icon name="scan" /> {t.readingPoster}</p>
+            )}
+            {extract.state === "found" && extract.demo && (
+              <p className="org-banner org-banner--warn" role="status">{t.posterDemo}</p>
             )}
             {extract.state === "found" && (
               <div className="org-banner org-banner--info" role="status">

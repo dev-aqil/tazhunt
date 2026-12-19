@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "./Header";
+import OrganizerGate from "./OrganizerGate";
 import { LangProvider } from "./i18n";
 import "./organizer.css";
 
@@ -12,7 +13,7 @@ export default function OrganizerLayout({ children }: Readonly<{ children: React
   return (
     <LangProvider>
       <Header />
-      <main className="org-wrap org-main">{children}</main>
+      <main className="org-wrap org-main"><OrganizerGate>{children}</OrganizerGate></main>
     </LangProvider>
   );
 }
