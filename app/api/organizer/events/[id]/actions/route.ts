@@ -49,7 +49,7 @@ export async function POST(
 
     const { data: existing, error: fetchError } = await auth.supabase
       .from("events")
-      .select("id, organization_id, status")
+      .select("id, organization_id, status, updated_at")
       .eq("id", id)
       .maybeSingle();
 
@@ -68,17 +68,28 @@ export async function POST(
       return fail("INVALID_STATUS_TRANSITION", transition.message, 409);
     }
 
-    const updates: Record<string, unknown> = { status: transition.next };
-    if (action === "confirm") {
-      updates.last_confirmed_at = new Date().toISOString();
-      updates.confirmed_by = auth.user.id;
+    const { data: applied, error: actionError } = await auth.supabase.rpc(
+      "apply_event_action",
+      {
+        target_event_id: id,
+        requested_action: action,
+        expected_updated_at: existing.updated_at,
+      }
+    );
+    if (actionError) {
+      if (actionError.code === "42501") {
+        return fail("FORBIDDEN", "You do not have permission to update this event.", 403);
+      }
+      return fail("DATABASE_ERROR", actionError.message, 500);
+    }
+    if (!applied) {
+      return fail("EVENT_CONFLICT", "Event changed. Refresh and try again.", 409);
     }
 
     const { data, error } = await auth.supabase
       .from("events")
-      .update(updates)
-      .eq("id", id)
       .select(EVENT_SELECT)
+      .eq("id", id)
       .single();
 
     if (error) {

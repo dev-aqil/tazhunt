@@ -2,7 +2,6 @@ import type { EventAction, EventInput, EventStatus, SearchRadiusKm } from "./con
 
 const VALID_RADII = new Set<number>([1, 3, 5, 10]);
 const VALID_ACTIONS = new Set<string>(["publish", "confirm", "cancel"]);
-const SIGNIFICANT_FIELDS: ReadonlyArray<keyof EventInput> = ["startsAt", "endsAt", "venueId", "title"];
 const ISO_WITH_TZ_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:\d{2})$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -12,13 +11,22 @@ export function isUuid(value: string): boolean {
 }
 
 export function isValidIsoTimestamp(value: string): boolean {
-  return ISO_WITH_TZ_RE.test(value) && !Number.isNaN(Date.parse(value));
+  return (
+    ISO_WITH_TZ_RE.test(value) &&
+    isValidDateYmd(value.slice(0, 10)) &&
+    Number(value.slice(11, 13)) < 24 &&
+    !Number.isNaN(Date.parse(value))
+  );
 }
 
 export function isValidDateYmd(value: string): boolean {
   if (!DATE_RE.test(value)) return false;
-  const parsed = Date.parse(`${value}T00:00:00+08:00`);
-  return !Number.isNaN(parsed);
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return (
+    value.slice(0, 4) !== "0000" &&
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === value
+  );
 }
 
 /** Return YYYY-MM-DD formatted in Asia/Kuala_Lumpur (UTC+8). */
@@ -220,10 +228,6 @@ export function validateEventAction(body: unknown): { ok: true; value: EventActi
   return { ok: true, value: action as EventAction };
 }
 
-export function hasSignificantChange(patch: Partial<EventInput>): boolean {
-  return SIGNIFICANT_FIELDS.some((field) => field in patch);
-}
-
 /**
  * Enforces context.md §12.2 status transitions:
  * - draft -> published (via publish)
@@ -256,7 +260,7 @@ export function resolveNextStatus(
   }
   // action === "cancel"
   if (current === "draft") {
-    return { ok: false, message: "Draft events cannot be cancelled; update or delete them instead." };
+    return { ok: false, message: "Draft events cannot be cancelled; update them instead." };
   }
   return { ok: true, next: "cancelled" };
 }

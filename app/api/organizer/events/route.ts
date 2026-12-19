@@ -90,7 +90,6 @@ export async function POST(request: NextRequest) {
         starts_at: input.startsAt,
         ends_at: input.endsAt,
         poster_url: input.posterUrl,
-        status: "draft",
       })
       .select(EVENT_SELECT)
       .single();
