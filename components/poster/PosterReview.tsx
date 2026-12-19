@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import type { EventInput, Venue } from "../../lib/contracts";
-import { toEventInput, validatePosterForm, type PosterForm, type PosterFormErrors } from "../../lib/poster/form";
+import type { Venue } from "../../lib/contracts";
+import { toEventInput, validatePosterForm, type PosterEvent, type PosterForm, type PosterFormErrors } from "../../lib/poster/form";
 import { formatTime, MINUTES_AFTER_PRAYER, PRAYER_LABELS, PRAYER_ZONE_LABEL, type PrayerName } from "../../lib/poster/prayer";
-import { describeLocation, matchVenue, type PosterLocation } from "../../lib/poster/venue";
+import type { ChosenVenue } from "../../lib/poster/venue";
 import { usePrayerStartTime } from "./usePrayerStartTime";
+import { useVenue } from "./useVenue";
+import { VenuePlaces } from "./VenuePlaces";
 import styles from "./poster.module.css";
 
 export type ReviewMode = "ai" | "demo" | "unavailable" | "manual";
@@ -18,16 +20,17 @@ const NOTES: Record<ReviewMode, string> = {
 interface PosterReviewProps {
   mode: ReviewMode;
   initialForm: PosterForm;
-  posterLocation: PosterLocation;
   /** Set when the poster says "after <prayer>" instead of a clock time. */
   afterPrayer: PrayerName | null;
+  /** The prayer comes from a title such as "Kuliah Maghrib". */
+  isPrayerInTitle: boolean;
   /** Set when the poster shows no year, so the next upcoming date was used. */
   isYearAssumed: boolean;
   posterPreview: string | null;
   posterSafetyNote: string | null;
   venues: Venue[];
   onBack: () => void;
-  onSave: (event: EventInput) => Promise<void>;
+  onSave: (event: PosterEvent, venue: ChosenVenue) => Promise<void>;
 }
 
 interface FieldProps {
@@ -49,7 +52,7 @@ function Field({ name, label, required = false, message, info, children }: Field
   );
 }
 
-export function PosterReview({ mode, initialForm, posterLocation, afterPrayer, isYearAssumed, posterPreview, posterSafetyNote, venues, onBack, onSave }: PosterReviewProps) {
+export function PosterReview({ mode, initialForm, afterPrayer, isPrayerInTitle, isYearAssumed, posterPreview, posterSafetyNote, venues, onBack, onSave }: PosterReviewProps) {
   const [typedForm, setForm] = useState(initialForm);
   const [hasTypedTime, setHasTypedTime] = useState(false);
   const [errors, setErrors] = useState<PosterFormErrors>({});
@@ -59,42 +62,29 @@ export function PosterReview({ mode, initialForm, posterLocation, afterPrayer, i
   const prayer = hasTypedTime ? null : afterPrayer;
   const prayerStart = usePrayerStartTime(prayer, typedForm.date);
   const form = prayer ? { ...typedForm, time: prayerStart?.startTime ?? "" } : typedForm;
+  const venue = useVenue(form.venue, venues);
   const hasSuggestions = mode === "ai" || mode === "demo";
 
-  /** A time filled in from JAKIM after a failed save clears its "missing" error. */
-  const errorFor = (name: keyof PosterForm) => (name === "time" && form.time ? undefined : errors[name]);
+  /** A time filled in from JAKIM, or a confirmed place, clears the error from an earlier save. */
+  const errorFor = (name: keyof PosterForm) =>
+    ((name === "time" && form.time) || (name === "venue" && venue.chosen) ? undefined : errors[name]);
 
-  const printedLocation = describeLocation(posterLocation);
-  const chosenVenue = venues.find((venue) => venue.id === form.venueId);
-
-  /** Compares the venue field with the location on the poster. */
-  function venueWarning(): string | undefined {
-    if (chosenVenue) {
-      return matchVenue(posterLocation, [chosenVenue]).venueId
-        ? undefined
-        : "This venue doesn't clearly match the location on the poster. Check it before saving.";
-    }
-    const { similarVenue } = matchVenue(posterLocation, venues);
-    return similarVenue
-      ? `${similarVenue.name} has a similar name, but its saved address is ${similarVenue.address}. Choose it only if it's the same place.`
-      : "We couldn't match this to one saved venue. Choose it if it's in the list. If not, it needs to be added to your venues first.";
-  }
+  const prayerSource = prayer && (isPrayerInTitle ? `The title says ${PRAYER_LABELS[prayer]}` : `The poster says after ${PRAYER_LABELS[prayer]}`);
 
   function messageFor(name: keyof PosterForm): string | undefined {
     if (name === "time" && prayer && !form.time) {
-      if (!form.date) return `The poster says after ${PRAYER_LABELS[prayer]}. Add the date and we'll work out the time.`;
+      if (!form.date) return `${prayerSource}. Add the date and we'll work out the time.`;
       return prayerStart === null
-        ? `The poster says after ${PRAYER_LABELS[prayer]}, but we couldn't get JAKIM's prayer times. Add the time here.`
+        ? `${prayerSource}, but we couldn't get JAKIM's prayer times. Add the time here.`
         : `Getting the ${PRAYER_LABELS[prayer]} time from JAKIM…`;
     }
-    if (name === "venueId" && printedLocation) return venueWarning();
     if (errorFor(name)) return errorFor(name);
     if (!hasSuggestions || form[name] || initialForm[name]) return undefined;
     return name === "speaker" ? "Not clear on the poster. Add it if you know it." : "Not clear on the poster. Add it here.";
   }
 
   const prayerInfo = prayer && prayerStart
-    ? `The poster says after ${PRAYER_LABELS[prayer]}. JAKIM's time is ${formatTime(prayerStart.prayerTime)} (${PRAYER_ZONE_LABEL}), plus ${MINUTES_AFTER_PRAYER} minutes. Change it if needed.`
+    ? `${prayerSource}. JAKIM's time is ${formatTime(prayerStart.prayerTime)} (${PRAYER_ZONE_LABEL}), plus ${MINUTES_AFTER_PRAYER} minutes. Change it if needed.`
     : undefined;
 
   const yearInfo = isYearAssumed && form.date === initialForm.date
@@ -123,16 +113,17 @@ export function PosterReview({ mode, initialForm, posterLocation, afterPrayer, i
     event.preventDefault();
     if (isSaving) return;
     const problems = validatePosterForm(form, new Date());
+    if (!problems.venue && !venue.chosen) problems.venue = "Find this place on the map and choose it to continue.";
     setErrors(problems);
     const firstProblem = (Object.keys(form) as (keyof PosterForm)[]).find((name) => problems[name]);
-    if (firstProblem) {
+    if (firstProblem || !venue.chosen) {
       formElement.current?.querySelector<HTMLElement>(`[name="${firstProblem}"]`)?.focus();
       return;
     }
     setIsSaving(true);
     setSaveError(null);
     try {
-      await onSave(toEventInput(form));
+      await onSave(toEventInput(form), venue.chosen);
     } catch {
       setSaveError("We couldn't save your event. Your details are still here, so try again.");
     } finally {
@@ -163,13 +154,12 @@ export function PosterReview({ mode, initialForm, posterLocation, afterPrayer, i
           <Field name="time" label="Start time" required message={messageFor("time")} info={prayerInfo}>
             <input type="time" {...bind("time")} />
           </Field>
-          <Field name="venueId" label="Venue" required message={messageFor("venueId")} info={chosenVenue && `Saved address: ${chosenVenue.address}`}>
-            {printedLocation && <p className={styles.printed}><b>On the poster:</b> {printedLocation}</p>}
-            <select {...bind("venueId")}>
-              <option value="">Choose a venue</option>
-              {venues.map((venue) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}
-            </select>
-          </Field>
+          <div>
+            <Field name="venue" label="Venue" required message={messageFor("venue")}>
+              <input type="text" maxLength={500} autoComplete="off" {...bind("venue")} />
+            </Field>
+            <VenuePlaces venue={venue} />
+          </div>
           <Field name="description" label="Description" info={summaryInfo}>
             <textarea rows={3} maxLength={2000} {...bind("description")} />
           </Field>

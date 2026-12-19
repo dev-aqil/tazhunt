@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { PosterImport } from "../../components/poster/PosterImport";
-import type { EventInput, Venue } from "../../lib/contracts";
+import type { Venue } from "../../lib/contracts";
+import type { PosterEvent } from "../../lib/poster/form";
+import type { ChosenVenue } from "../../lib/poster/venue";
 
 /** Temporary page for reviewing issue #6. Remove it once the organizer dashboard (#5) uses PosterImport. */
 const DEMO_VENUES: Venue[] = [
@@ -13,7 +15,7 @@ const DEMO_VENUES: Venue[] = [
 ];
 
 export default function PosterPreviewPage() {
-  const [draft, setDraft] = useState<EventInput | null>(null);
+  const [draft, setDraft] = useState<{ event: PosterEvent; venue: ChosenVenue } | null>(null);
   return (
     <main style={{ padding: "24px max(16px, calc(50% - 430px))", minHeight: "100dvh", background: "var(--ivory)" }}>
       <h1 style={{ margin: "0 0 4px", fontSize: 28 }}>Create event</h1>
@@ -25,7 +27,7 @@ export default function PosterPreviewPage() {
           <button type="button" style={{ minHeight: 48, padding: "0 20px" }} onClick={() => setDraft(null)}>Start again</button>
         </>
       ) : (
-        <PosterImport venues={DEMO_VENUES} onSaveDraft={async (event) => setDraft(event)} />
+        <PosterImport venues={DEMO_VENUES} onSaveDraft={async (event, venue) => setDraft({ event, venue })} />
       )}
     </main>
   );

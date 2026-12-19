@@ -1,16 +1,20 @@
-import type { Venue } from "../contracts";
+import type { Coordinates, Venue } from "../contracts";
 
 export interface PosterLocation {
   venueName: string | null;
   venueAddress: string | null;
 }
 
-export interface VenueMatch {
-  /** Empty when the organizer must choose. */
-  venueId: string;
-  /** A saved venue with the same name whose address does not fit the poster's location. */
-  similarVenue: Venue | null;
+/** A place found on the map. */
+export interface MapPlace extends Coordinates {
+  name: string;
+  address: string;
 }
+
+/** A venue that is not saved yet. `name` is what the organizer typed, the rest comes from the map. */
+export type NewVenue = MapPlace;
+
+export type ChosenVenue = { venueId: string; newVenue: null } | { venueId: null; newVenue: NewVenue };
 
 const SPELLINGS: Record<string, string> = { msjd: "masjid", mosque: "masjid", musolla: "surau", musalla: "surau", jln: "jalan", tmn: "taman", kg: "kampung" };
 const VENUE_TYPES = new Set(["masjid", "surau"]);
@@ -57,17 +61,42 @@ function isElsewhere({ venueName, venueAddress }: PosterLocation, venue: Venue):
   return keyWords(savedAddress).size > 0 && posterPlace.length > 0 && !posterPlace.some((word) => savedPlace.has(word));
 }
 
-/** Finds the one saved venue that fits both the name and the location on the poster. */
-export function matchVenue(location: PosterLocation, venues: Venue[]): VenueMatch {
+/** Finds the one saved venue that fits both the name and the location, or null when none or several fit. */
+export function matchVenue(location: PosterLocation, venues: Venue[]): Venue | null {
   const nameWords = toWords(location.venueName);
   const allWords = [...nameWords, ...toWords(location.venueAddress)];
-  const sameName = venues.filter((venue) => allWords.length > 0 && hasSameName(allWords, nameWords, venue));
-  const matches = sameName.filter((venue) => !isElsewhere(location, venue));
-  if (matches.length === 1) return { venueId: matches[0].id, similarVenue: null };
-  return { venueId: "", similarVenue: matches.length === 0 && sameName.length === 1 ? sameName[0] : null };
+  const matches = venues.filter((venue) => allWords.length > 0 && hasSameName(allWords, nameWords, venue) && !isElsewhere(location, venue));
+  return matches.length === 1 ? matches[0] : null;
 }
 
-/** The location exactly as the poster gives it, for the organizer to compare. */
+/** The location from the poster as one line of text for the organizer to edit. */
 export function describeLocation({ venueName, venueAddress }: PosterLocation): string {
   return [venueName, venueAddress].filter(Boolean).join(", ");
+}
+
+const splitParts = (text: string) => text.split(",").map((part) => part.trim()).filter(Boolean);
+
+/** Reads typed text as a venue name, then everything after the first comma as its address. */
+export function splitLocation(text: string): PosterLocation {
+  const [venueName, ...address] = splitParts(text);
+  return { venueName: venueName ?? null, venueAddress: address.join(", ") || null };
+}
+
+/** Map searches to try in order. Halls and floors confuse the map, so the second keeps only the name and the last area. */
+export function mapQueries(text: string): string[] {
+  const parts = splitParts(text);
+  return [...new Set([parts.join(", "), ...(parts.length > 2 ? [`${parts[0]}, ${parts[parts.length - 1]}`] : [])])];
+}
+
+/** Checks an OpenStreetMap search response and keeps only complete places. */
+export function toMapPlaces(body: unknown): MapPlace[] {
+  if (!Array.isArray(body)) throw new Error("The map search returned an unexpected response.");
+  return body.flatMap((item): MapPlace[] => {
+    const { display_name: label, lat, lon } = (item ?? {}) as Record<string, unknown>;
+    const latitude = parseFloat(String(lat));
+    const longitude = parseFloat(String(lon));
+    const [name, ...address] = typeof label === "string" ? splitParts(label) : [];
+    if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    return [{ name, address: address.filter((part) => part !== "Malaysia").join(", "), latitude, longitude }];
+  });
 }

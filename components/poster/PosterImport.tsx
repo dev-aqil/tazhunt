@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { EventInput, Venue } from "../../lib/contracts";
+import type { Venue } from "../../lib/contracts";
 import { requestPosterReading } from "../../lib/poster/client";
-import { EMPTY_POSTER_FORM, formFromSuggestion, type PosterForm } from "../../lib/poster/form";
+import { EMPTY_POSTER_FORM, formFromSuggestion, type PosterEvent, type PosterForm } from "../../lib/poster/form";
 import { posterFileError } from "../../lib/poster/image";
 import type { PrayerName } from "../../lib/poster/prayer";
 import { protectPoster, type ProtectedPoster } from "../../lib/poster/protect";
-import { matchVenue, type PosterLocation } from "../../lib/poster/venue";
+import { describeLocation, type ChosenVenue } from "../../lib/poster/venue";
 import { PosterReview, type ReviewMode } from "./PosterReview";
 import { PosterUpload } from "./PosterUpload";
 import styles from "./poster.module.css";
@@ -16,19 +16,19 @@ const CHECK_FAILED = "We couldn't check this poster for QR codes and bank detail
 
 interface PosterImportProps {
   venues: Venue[];
-  /** Create the draft event here. Publishing stays a separate action. Throw to show a retry message. */
-  onSaveDraft: (event: EventInput, poster: File | null) => Promise<void>;
+  /** Create the draft event here, adding `venue.newVenue` to the venues first when it is set. Publishing stays a separate action. Throw to show a retry message. */
+  onSaveDraft: (event: PosterEvent, venue: ChosenVenue, poster: File | null) => Promise<void>;
 }
 
 interface Review {
   mode: ReviewMode;
   form: PosterForm;
-  location: PosterLocation;
   afterPrayer: PrayerName | null;
+  isPrayerInTitle: boolean;
   isYearAssumed: boolean;
 }
 
-const EMPTY_REVIEW = { form: EMPTY_POSTER_FORM, location: { venueName: null, venueAddress: null }, afterPrayer: null, isYearAssumed: false };
+const EMPTY_REVIEW = { form: EMPTY_POSTER_FORM, afterPrayer: null, isPrayerInTitle: false, isYearAssumed: false };
 
 function safetyNote({ hasBlurredQr, hasBlurredBankDetails }: ProtectedPoster): string {
   const blurred = [hasBlurredQr && "a QR code", hasBlurredBankDetails && "bank details"].filter(Boolean).join(" and ");
@@ -88,7 +88,7 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
     }
     setPoster(checked);
     setReview(result.kind === "read"
-      ? { mode: result.isDemo ? "demo" : "ai", form: formFromSuggestion(result.suggestion, matchVenue(result.suggestion, venues).venueId), location: result.suggestion, afterPrayer: result.suggestion.afterPrayer, isYearAssumed: result.suggestion.isYearAssumed }
+      ? { mode: result.isDemo ? "demo" : "ai", form: formFromSuggestion(result.suggestion, describeLocation(result.suggestion)), afterPrayer: result.suggestion.afterPrayer, isPrayerInTitle: result.suggestion.isPrayerInTitle, isYearAssumed: result.suggestion.isYearAssumed }
       : { ...EMPTY_REVIEW, mode: "unavailable" });
   }
 
@@ -115,14 +115,14 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
         <PosterReview
           mode={review.mode}
           initialForm={review.form}
-          posterLocation={review.location}
           afterPrayer={review.afterPrayer}
+          isPrayerInTitle={review.isPrayerInTitle}
           isYearAssumed={review.isYearAssumed}
           posterPreview={posterPreview}
           posterSafetyNote={poster && safetyNote(poster)}
           venues={venues}
           onBack={startOver}
-          onSave={(event) => onSaveDraft(event, poster?.poster ?? null)}
+          onSave={(event, venue) => onSaveDraft(event, venue, poster?.poster ?? null)}
         />
       ) : (
         <PosterUpload isReading={isReading} error={uploadError} onPoster={handlePoster} onManual={typeManually} />

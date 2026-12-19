@@ -1,6 +1,7 @@
 import type { ApiResponse } from "../contracts";
 import type { PrayerName, PrayerStartTime } from "./prayer";
 import type { PosterReading } from "./provider";
+import type { MapPlace } from "./venue";
 
 const READ_TIMEOUT_MS = 30_000;
 
@@ -38,6 +39,16 @@ export async function requestPrayerStartTime(date: string, prayer: PrayerName, s
   try {
     const response = await fetch(`/api/poster/prayer-time?${new URLSearchParams({ date, prayer })}`, { signal });
     return ((await response.json()) as ApiResponse<PrayerStartTime>).data;
+  } catch {
+    return null;
+  }
+}
+
+/** Returns null when the map cannot be searched, and an empty list when nothing is found. */
+export async function requestMapPlaces(text: string, signal: AbortSignal): Promise<MapPlace[] | null> {
+  try {
+    const response = await fetch(`/api/poster/locate?${new URLSearchParams({ q: text })}`, { signal });
+    return ((await response.json()) as ApiResponse<MapPlace[]>).data;
   } catch {
     return null;
   }

@@ -49,6 +49,19 @@ export function prayerFromTimeText(timeText: unknown): PrayerName | null {
   return null;
 }
 
+const EVENT_WORDS = "(?:kuliah|kuliyyah|ceramah|tazkirah|pengajian|kelas|program|majlis|talk|lecture)";
+const EVENT_KINDS = "(?:(?:khas|perdana|mingguan|bulanan|umum)\\s+)?";
+
+/** Finds the prayer an event is named after, such as "Kuliah Maghrib". A talk about a prayer returns null. */
+export function prayerFromTitle(title: string | null): PrayerName | null {
+  const text = (title ?? "").toLowerCase().replace(/\s+/g, " ");
+  for (const prayer of Object.keys(PRAYER_SPELLINGS) as PrayerName[]) {
+    const name = `(?:${PRAYER_SPELLINGS[prayer]})`;
+    if (new RegExp(`\\b${EVENT_WORDS}\\s+${EVENT_KINDS}${name}\\b|\\b${name}\\s+${EVENT_WORDS}\\b`).test(text)) return prayer;
+  }
+  return prayerFromTimeText(title);
+}
+
 /** Adds the team rule to an HH:MM time. Returns null if it would pass midnight. */
 export function startTimeAfterPrayer(prayerTime: string): string | null {
   const [hours, minutes] = prayerTime.split(":").map(Number);

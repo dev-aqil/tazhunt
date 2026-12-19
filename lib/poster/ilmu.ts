@@ -12,7 +12,7 @@ Reply with one JSON object with exactly these keys:
 - "speaker": the speaker's full name with honorifics such as Ustaz or Dr.
 - "dateText": the full Gregorian date exactly as printed, including any weekday
 - "day", "month", "year": numbers from that date. "year" is null when no year is printed
-- "timeText": the time exactly as printed, for example "8.30 malam" or "Selepas Maghrib"
+- "timeText": the time exactly as printed, for example "8.30 malam" or "Selepas Maghrib". Use null when no time is printed. Never take it from the event title, such as "Kuliah Maghrib"
 - "time": the start time as 24-hour HH:MM, only when a clock time is printed
 - "venueName": the mosque, surau, building or hall where the event takes place, copied in full. Look everywhere, including beside a location pin, after words such as Tempat, Lokasi, Bertempat or Venue, in the header or logo, and in the footer. If only a hall or room is given and the poster also names the organizing mosque or surau, use that mosque or surau here
 - "venueAddress": all other location details printed: hall or room, floor, street, area, postcode, city and state, joined with commas

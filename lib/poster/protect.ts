@@ -1,5 +1,6 @@
 import { findBankDetails, type Box, type TextLine } from "./bank-details";
 import { MAX_POSTER_BYTES } from "./image";
+import { findQrPatterns } from "./qr-pattern";
 
 export interface ProtectedPoster {
   /** Use this file everywhere instead of the original. It is the original when nothing had to be blurred. */
@@ -24,7 +25,11 @@ const JPEG_QUALITIES = [0.9, 0.75, 0.6];
  */
 export async function protectPoster(original: File): Promise<ProtectedPoster> {
   const canvas = await drawPoster(original);
-  const hasBlurredQr = await blurQrCodes(canvas);
+  // Look for QR patterns first, because blurring a scanned code can hide the marks of one beside it.
+  const patterns = findQrPatterns(toGray(canvas), canvas.width, canvas.height);
+  const hasScannedQr = await blurQrCodes(canvas);
+  patterns.forEach((area) => blurArea(canvas, area));
+  const hasBlurredQr = hasScannedQr || patterns.length > 0;
   const bankDetails = findBankDetails(await readLines(canvas));
   bankDetails.forEach((area) => blurArea(canvas, area));
 
@@ -54,6 +59,12 @@ async function drawPoster(file: File): Promise<HTMLCanvasElement> {
   target.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
   return canvas;
+}
+
+function toGray(canvas: HTMLCanvasElement): Uint8ClampedArray {
+  const { data } = context(canvas).getImageData(0, 0, canvas.width, canvas.height);
+  return Uint8ClampedArray.from({ length: data.length / 4 }, (_, index) =>
+    0.299 * data[index * 4] + 0.587 * data[index * 4 + 1] + 0.114 * data[index * 4 + 2]);
 }
 
 async function blurQrCodes(canvas: HTMLCanvasElement): Promise<boolean> {

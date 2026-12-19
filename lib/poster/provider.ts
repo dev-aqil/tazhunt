@@ -1,7 +1,7 @@
 import type { PosterSuggestion } from "../contracts";
 import type { PosterType } from "./image";
 import { readWithIlmu } from "./ilmu";
-import { prayerFromTimeText, type PrayerName } from "./prayer";
+import { prayerFromTimeText, prayerFromTitle, type PrayerName } from "./prayer";
 import { cleanText, MAX_SHORT_TEXT, resolvePrintedDate, toPosterSuggestion } from "./suggestion";
 
 export interface PosterImage {
@@ -12,6 +12,8 @@ export interface PosterImage {
 /** The shared suggestion, plus the prayer when the poster says "after <prayer>" instead of a clock time. */
 export interface PosterReading extends PosterSuggestion {
   afterPrayer: PrayerName | null;
+  /** The prayer is in the event title, such as "Kuliah Maghrib". */
+  isPrayerInTitle: boolean;
   /** Hall, street and area, for checking that the chosen venue is the right place. */
   venueAddress: string | null;
   /** The poster shows no year, so the next upcoming date was used. */
@@ -48,7 +50,11 @@ function toPosterReading(raw: unknown): PosterReading {
   const hasPrintedTime = typeof fields.timeText === "string" && /\d/.test(fields.timeText);
   const suggestion = toPosterSuggestion({ ...fields, date, time: hasPrintedTime ? fields.time : null });
   const venueAddress = cleanText(fields.venueAddress, MAX_SHORT_TEXT);
-  return { ...suggestion, venueAddress, isYearAssumed, afterPrayer: suggestion.time ? null : prayerFromTimeText(fields.timeText) };
+  // Wording such as "15 minit selepas Maghrib" or "Sebelum Isyak" is a different time, so the title must not replace it.
+  const hasOtherTime = typeof fields.timeText === "string" && /\d|sebelum|before/i.test(fields.timeText);
+  const titlePrayer = prayerFromTitle(suggestion.title);
+  const afterPrayer = suggestion.time ? null : prayerFromTimeText(fields.timeText) ?? (hasOtherTime ? null : titlePrayer);
+  return { ...suggestion, venueAddress, isYearAssumed, afterPrayer, isPrayerInTitle: afterPrayer !== null && afterPrayer === titlePrayer };
 }
 
 const malaysiaToday = () => new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
