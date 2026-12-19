@@ -1,0 +1,294 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+export type Lang = "ms" | "en";
+
+const en = {
+  locale: "en-MY",
+  organizer: "Organizer",
+  studentView: "Student view",
+  langLabel: "Language",
+  demoNote: "Demo data: these events are examples, saved in this browser only.",
+  resetDemo: "Reset demo",
+  demoReset: "Demo data reset.",
+  mosqueDashboard: "Mosque dashboard",
+  verified: "Verified organizer",
+  verificationPending: "Verification pending",
+  addEvent: "Add event",
+  needConfirm: (n: number) => `${n} event${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} confirming.`,
+  needConfirmHint: "Confirm a day or a few hours before so students know it's still on.",
+  tabUpcoming: "Upcoming",
+  tabDrafts: "Drafts",
+  tabClosed: "Past & cancelled",
+  eventLists: "Event lists",
+  loading: "Loading your events…",
+  loadError: "Couldn't load your events. Check your connection and try again.",
+  tryAgain: "Try again",
+  emptyUpcoming: "No upcoming events yet.",
+  emptyDrafts: "No drafts.",
+  emptyClosed: "Nothing here yet.",
+  addAnEvent: "Add an event",
+  publish: "Publish",
+  publishing: "Publishing…",
+  confirmEvent: "Confirm event",
+  confirming: "Confirming…",
+  confirmStillOn: "Confirm it's still on",
+  edit: "Edit",
+  cancelEvent: "Cancel event",
+  cancelTitle: (t: string) => `Cancel “${t}”?`,
+  cancelBody1: "Students who saved it will see it as ",
+  cancelBodyStrong: "Cancelled",
+  cancelBody2: ". You can't undo this.",
+  keepEvent: "Keep event",
+  yesCancel: "Yes, cancel event",
+  cancelling: "Cancelling…",
+  dismiss: "Dismiss",
+  toastPublished: (t: string) => `“${t}” is published. Students can now find it.`,
+  toastConfirmed: (t: string) => `“${t}” is confirmed. Students will see it's still on.`,
+  toastCancelled: (t: string) => `“${t}” is cancelled. Students will see it as cancelled.`,
+  donePublished: "Event published. Students can now find it.",
+  doneDraft: "Draft saved. Students can't see it until you publish.",
+  doneUpdated: "Changes saved.",
+  doneChanged: "Changes saved. Please confirm the event again so students know it's still on.",
+  errNotFound: "This event no longer exists.",
+  errInvalidState: "That action isn't allowed for this event's current status.",
+  errGeneric: "Something went wrong. Please try again.",
+  // Badges
+  badgeDraft: "Draft: students can't see this yet",
+  badgeWaiting: "Not confirmed yet",
+  badgeChanged: "Details changed: please confirm again",
+  badgeConfirmed: "Confirmed",
+  badgeCancelled: "Cancelled",
+  badgeCompleted: "Completed",
+  today: "today",
+  yesterday: "yesterday",
+  // Form
+  backToEvents: "Back to my events",
+  createEvent: "Create event",
+  editEvent: "Edit event",
+  steps: "Steps",
+  stepPoster: "Poster",
+  stepCheck: "Check details",
+  stepPublish: "Publish",
+  posterQ: "Have a poster for this event?",
+  posterLead: "Upload it and we'll try to fill in the details for you. You'll check everything before it goes live.",
+  choosePoster: "Choose poster image",
+  posterFormats: "JPG or PNG, a phone photo is fine",
+  noPoster: "No poster, I'll type the details",
+  posterAlt: "Uploaded event poster",
+  changePoster: "Change poster",
+  addPoster: "Add poster",
+  optionalShort: "Optional",
+  readingPoster: "Reading your poster…",
+  foundStrong: "We filled in what we could read.",
+  foundBody: "Please check each field marked “From poster” and complete the rest.",
+  hintDate: (x: string) => `Poster date: “${x}”`,
+  hintTime: (x: string) => `Poster time: “${x}”`,
+  hintVenue: (x: string) => `Poster venue: “${x}”. Pick the matching venue.`,
+  aiUnavailable: "Auto-fill isn't available right now. Please type the details. Your poster is still attached.",
+  significantWarn: "If you change the date, time or venue, you'll need to confirm the event again.",
+  fromPoster: "From poster · please check",
+  optional: "(optional)",
+  title: "Title",
+  speaker: "Speaker",
+  date: "Date",
+  starts: "Starts",
+  ends: "Ends",
+  venue: "Venue",
+  topic: "Topic",
+  notes: "Notes for students",
+  phTitle: "e.g. Kuliah Maghrib",
+  phSpeaker: "e.g. Ustaz Mirza bin Ahmad",
+  chooseVenue: "Choose a venue…",
+  phTopic: "e.g. Tafsir, Fiqh, Sirah",
+  phNotes: "e.g. Open to all. Light refreshments after.",
+  topicHelp: "Helps students search for it.",
+  dateHelp: "Tap to pick from the calendar",
+  errTitle: "Enter a title, for example “Kuliah Maghrib”.",
+  errDate: "Choose the date.",
+  errStart: "Choose the start time.",
+  errEnd: "End time must be after the start time.",
+  errVenue: "Choose where it takes place.",
+  errImage: "Please choose an image file (JPG or PNG).",
+  errVenues: "Couldn't load venues. Refresh the page to try again.",
+  errSave: "Couldn't save. Check your connection and try again.",
+  publishEvent: "Publish event",
+  saveDraft: "Save draft",
+  saving: "Saving…",
+  savePublish: "Save & publish",
+  saveChanges: "Save changes",
+  publishHelp1: "Publishing makes it visible to students as ",
+  publishHelp2: ". Confirm it closer to the day from your dashboard.",
+  loadingEvent: "Loading event…",
+  cantEdit: "This event is cancelled or finished and can't be edited.",
+  backToDashboard: "Back to dashboard",
+  errLoadEvent: "Couldn't load this event.",
+};
+
+export type Dict = typeof en;
+
+const ms: Dict = {
+  locale: "ms-MY",
+  organizer: "Penganjur",
+  studentView: "Paparan pelajar",
+  langLabel: "Bahasa",
+  demoNote: "Data demo: acara ini contoh sahaja, disimpan dalam pelayar ini sahaja.",
+  resetDemo: "Set semula demo",
+  demoReset: "Data demo telah ditetapkan semula.",
+  mosqueDashboard: "Papan pemuka masjid",
+  verified: "Penganjur disahkan",
+  verificationPending: "Pengesahan dalam proses",
+  addEvent: "Tambah acara",
+  needConfirm: (n: number) => `${n} acara perlu disahkan.`,
+  needConfirmHint: "Sahkan sehari atau beberapa jam sebelum supaya pelajar tahu ia tetap diadakan.",
+  tabUpcoming: "Akan datang",
+  tabDrafts: "Draf",
+  tabClosed: "Lepas & dibatalkan",
+  eventLists: "Senarai acara",
+  loading: "Memuatkan acara anda…",
+  loadError: "Tidak dapat memuatkan acara anda. Semak sambungan dan cuba lagi.",
+  tryAgain: "Cuba lagi",
+  emptyUpcoming: "Belum ada acara akan datang.",
+  emptyDrafts: "Tiada draf.",
+  emptyClosed: "Belum ada apa-apa di sini.",
+  addAnEvent: "Tambah acara",
+  publish: "Terbitkan",
+  publishing: "Menerbitkan…",
+  confirmEvent: "Sahkan acara",
+  confirming: "Mengesahkan…",
+  confirmStillOn: "Sahkan masih diadakan",
+  edit: "Ubah",
+  cancelEvent: "Batalkan acara",
+  cancelTitle: (t: string) => `Batalkan “${t}”?`,
+  cancelBody1: "Pelajar yang menyimpannya akan melihatnya sebagai ",
+  cancelBodyStrong: "Dibatalkan",
+  cancelBody2: ". Tindakan ini tidak boleh dibuat asal.",
+  keepEvent: "Kekalkan acara",
+  yesCancel: "Ya, batalkan acara",
+  cancelling: "Membatalkan…",
+  dismiss: "Tutup",
+  toastPublished: (t: string) => `“${t}” telah diterbitkan. Pelajar kini boleh menemuinya.`,
+  toastConfirmed: (t: string) => `“${t}” telah disahkan. Pelajar akan tahu ia tetap diadakan.`,
+  toastCancelled: (t: string) => `“${t}” telah dibatalkan. Pelajar akan melihatnya sebagai dibatalkan.`,
+  donePublished: "Acara diterbitkan. Pelajar kini boleh menemuinya.",
+  doneDraft: "Draf disimpan. Pelajar tidak dapat melihatnya sehingga anda menerbitkannya.",
+  doneUpdated: "Perubahan disimpan.",
+  doneChanged: "Perubahan disimpan. Sila sahkan acara sekali lagi supaya pelajar tahu ia tetap diadakan.",
+  errNotFound: "Acara ini sudah tiada.",
+  errInvalidState: "Tindakan ini tidak dibenarkan untuk status acara sekarang.",
+  errGeneric: "Sesuatu tidak kena. Sila cuba lagi.",
+  badgeDraft: "Draf: pelajar belum boleh melihatnya",
+  badgeWaiting: "Belum disahkan",
+  badgeChanged: "Butiran berubah: sila sahkan semula",
+  badgeConfirmed: "Disahkan",
+  badgeCancelled: "Dibatalkan",
+  badgeCompleted: "Selesai",
+  today: "hari ini",
+  yesterday: "semalam",
+  backToEvents: "Kembali ke acara saya",
+  createEvent: "Cipta acara",
+  editEvent: "Ubah acara",
+  steps: "Langkah",
+  stepPoster: "Poster",
+  stepCheck: "Semak butiran",
+  stepPublish: "Terbitkan",
+  posterQ: "Ada poster untuk acara ini?",
+  posterLead: "Muat naik poster dan kami akan cuba isikan butiran untuk anda. Anda akan menyemak semuanya sebelum ia disiarkan.",
+  choosePoster: "Pilih gambar poster",
+  posterFormats: "JPG atau PNG, gambar telefon pun boleh",
+  noPoster: "Tiada poster, saya akan taip butiran",
+  posterAlt: "Poster acara yang dimuat naik",
+  changePoster: "Tukar poster",
+  addPoster: "Tambah poster",
+  optionalShort: "Pilihan",
+  readingPoster: "Membaca poster anda…",
+  foundStrong: "Kami telah isikan apa yang dapat dibaca.",
+  foundBody: "Sila semak setiap ruangan bertanda “Daripada poster” dan lengkapkan yang lain.",
+  hintDate: (x: string) => `Tarikh pada poster: “${x}”`,
+  hintTime: (x: string) => `Masa pada poster: “${x}”`,
+  hintVenue: (x: string) => `Tempat pada poster: “${x}”. Pilih tempat yang sepadan.`,
+  aiUnavailable: "Isian automatik tidak tersedia sekarang. Sila taip butiran. Poster anda masih dilampirkan.",
+  significantWarn: "Jika anda menukar tarikh, masa atau tempat, anda perlu mengesahkan acara sekali lagi.",
+  fromPoster: "Daripada poster · sila semak",
+  optional: "(pilihan)",
+  title: "Tajuk",
+  speaker: "Penceramah",
+  date: "Tarikh",
+  starts: "Mula",
+  ends: "Tamat",
+  venue: "Tempat",
+  topic: "Topik",
+  notes: "Nota untuk pelajar",
+  phTitle: "cth. Kuliah Maghrib",
+  phSpeaker: "cth. Ustaz Mirza bin Ahmad",
+  chooseVenue: "Pilih tempat…",
+  phTopic: "cth. Tafsir, Fiqh, Sirah",
+  phNotes: "cth. Terbuka kepada semua. Jamuan ringan selepas majlis.",
+  topicHelp: "Membantu pelajar mencarinya.",
+  dateHelp: "Tekan untuk pilih dari kalendar",
+  errTitle: "Masukkan tajuk, contohnya “Kuliah Maghrib”.",
+  errDate: "Pilih tarikh.",
+  errStart: "Pilih masa mula.",
+  errEnd: "Masa tamat mesti selepas masa mula.",
+  errVenue: "Pilih tempat acara.",
+  errImage: "Sila pilih fail gambar (JPG atau PNG).",
+  errVenues: "Tidak dapat memuatkan senarai tempat. Muat semula halaman untuk cuba lagi.",
+  errSave: "Tidak dapat menyimpan. Semak sambungan dan cuba lagi.",
+  publishEvent: "Terbitkan acara",
+  saveDraft: "Simpan draf",
+  saving: "Menyimpan…",
+  savePublish: "Simpan & terbitkan",
+  saveChanges: "Simpan perubahan",
+  publishHelp1: "Selepas diterbitkan, pelajar akan melihatnya sebagai ",
+  publishHelp2: ". Sahkan acara dari papan pemuka apabila hampir tiba harinya.",
+  loadingEvent: "Memuatkan acara…",
+  cantEdit: "Acara ini telah dibatalkan atau selesai dan tidak boleh diubah.",
+  backToDashboard: "Kembali ke papan pemuka",
+  errLoadEvent: "Tidak dapat memuatkan acara ini.",
+};
+
+const dicts: Record<Lang, Dict> = { en, ms };
+const KEY = "tazhunt.lang";
+
+const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void }>({ lang: "en", t: en, setLang: () => {} });
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("en");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(KEY);
+    if (saved === "ms" || saved === "en") setLangState(saved);
+    else if (navigator.language?.toLowerCase().startsWith("ms")) setLangState("ms");
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    window.localStorage.setItem(KEY, l);
+  };
+
+  return <Ctx.Provider value={{ lang, t: dicts[lang], setLang }}>{children}</Ctx.Provider>;
+}
+
+export const useLang = () => useContext(Ctx);
+
+/** Translate a StoreError code into the current language. */
+export function errorText(t: Dict, code: string | undefined) {
+  if (code === "not_found") return t.errNotFound;
+  if (code === "invalid_state") return t.errInvalidState;
+  return t.errGeneric;
+}
+
+export function LangSwitch() {
+  const { lang, t, setLang } = useLang();
+  return (
+    <div className="org-lang" role="group" aria-label={t.langLabel}>
+      <button type="button" aria-pressed={lang === "ms"} aria-label="Bahasa Melayu" onClick={() => setLang("ms")}>BM</button>
+      <button type="button" aria-pressed={lang === "en"} aria-label="English" onClick={() => setLang("en")}>EN</button>
+    </div>
+  );
+}

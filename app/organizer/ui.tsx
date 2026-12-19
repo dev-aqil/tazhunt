@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { TazkirahEvent } from "../../lib/contracts";
+import { useLang, type Dict } from "./i18n";
 
 const TZ = "Asia/Kuala_Lumpur";
 
@@ -47,28 +48,28 @@ export function Logo() {
 
 // ---------- Formatting (always Malaysia time) ----------
 
-export function dateParts(iso: string) {
+export function dateParts(iso: string, locale = "en-MY") {
   const d = new Date(iso);
-  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-MY", { timeZone: TZ, ...o }).format(d);
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: TZ, ...o }).format(d);
   return { weekday: f({ weekday: "short" }), day: f({ day: "numeric" }), month: f({ month: "short" }), time: f({ hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase() };
 }
 
 
 /** Plain, absolute time for older users: "today, 10:15 am", "yesterday, 8:00 pm" or "Sat 19 Dec, 8:00 pm". */
-export function whenLabel(iso: string) {
+export function whenLabel(iso: string, t: Dict) {
   const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
   const d = new Date(iso);
-  const time = new Intl.DateTimeFormat("en-MY", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(d).toLowerCase();
-  if (day(d) === day(new Date())) return `today, ${time}`;
-  if (day(d) === day(new Date(Date.now() - 86400000))) return `yesterday, ${time}`;
-  const date = new Intl.DateTimeFormat("en-MY", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d);
+  const time = new Intl.DateTimeFormat(t.locale, { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(d).toLowerCase();
+  if (day(d) === day(new Date())) return `${t.today}, ${time}`;
+  if (day(d) === day(new Date(Date.now() - 86400000))) return `${t.yesterday}, ${time}`;
+  const date = new Intl.DateTimeFormat(t.locale, { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d);
   return `${date}, ${time}`;
 }
 
 /** "Saturday, 20 December 2026" from a YYYY-MM-DD input value (avoids dd/mm vs mm/dd confusion). */
-export function longDate(ymd: string) {
+export function longDate(ymd: string, locale = "en-MY") {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return "";
-  return new Intl.DateTimeFormat("en-MY", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${ymd}T12:00:00+08:00`));
+  return new Intl.DateTimeFormat(locale, { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${ymd}T12:00:00+08:00`));
 }
 
 /** Split an ISO timestamp into Malaysia-time date (YYYY-MM-DD) and time (HH:mm) for inputs. */
@@ -83,23 +84,24 @@ export function toInputs(iso: string | null) {
 // ---------- Status badge ----------
 
 export function StatusBadge({ event }: { event: TazkirahEvent }) {
+  const { t } = useLang();
   switch (event.status) {
     case "draft":
-      return <span className="org-badge org-badge--draft"><Icon name="edit" size={18} /> Draft: students can&apos;t see this yet</span>;
+      return <span className="org-badge org-badge--draft"><Icon name="edit" size={18} /> {t.badgeDraft}</span>;
     case "published":
-      return <span className="org-badge org-badge--waiting"><Icon name="clock" size={18} /> Not confirmed yet</span>;
+      return <span className="org-badge org-badge--waiting"><Icon name="clock" size={18} /> {t.badgeWaiting}</span>;
     case "changed":
-      return <span className="org-badge org-badge--waiting"><Icon name="alert" size={18} /> Details changed: please confirm again</span>;
+      return <span className="org-badge org-badge--waiting"><Icon name="alert" size={18} /> {t.badgeChanged}</span>;
     case "confirmed":
       return (
         <span className="org-badge org-badge--ok">
           <Icon name="checkCircle" size={18} />
-          <span>Confirmed{event.lastConfirmedAt && <small> {whenLabel(event.lastConfirmedAt)}</small>}</span>
+          <span>{t.badgeConfirmed}{event.lastConfirmedAt && <small> {whenLabel(event.lastConfirmedAt, t)}</small>}</span>
         </span>
       );
     case "cancelled":
-      return <span className="org-badge org-badge--cancelled"><Icon name="x" size={18} /> Cancelled</span>;
+      return <span className="org-badge org-badge--cancelled"><Icon name="x" size={18} /> {t.badgeCancelled}</span>;
     case "completed":
-      return <span className="org-badge org-badge--draft">Completed</span>;
+      return <span className="org-badge org-badge--draft">{t.badgeCompleted}</span>;
   }
 }

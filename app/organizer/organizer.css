@@ -24,7 +24,12 @@
 
 /* Header */
 .org-header { background: #fff; border-bottom: 1px solid var(--org-line); position: sticky; top: 0; z-index: 10; }
-.org-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+.org-header__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 64px; padding-top: 6px; padding-bottom: 6px; }
+.org-header__right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.org-lang { display: inline-flex; padding: 3px; border-radius: 12px; background: #eef2f0; border: 1px solid var(--org-line); }
+.org-lang button { min-width: 48px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--org-muted); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.org-lang button[aria-pressed="true"] { background: var(--org-pine); color: #fff; }
+.org-lang button:not([aria-pressed="true"]):hover { background: #fff; color: var(--org-pine); }
 .org-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--org-pine); font-weight: 700; font-size: 22px; text-decoration: none; letter-spacing: -0.01em; min-height: 44px; }
 .org-brand__tag { font-size: 13px; font-weight: 600; color: var(--org-pine); background: var(--org-mint); padding: 3px 9px; border-radius: 99px; }
 .org-nav__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; white-space: nowrap; border-radius: 10px; color: var(--org-pine); font-weight: 600; text-decoration: none; }
@@ -64,6 +69,7 @@
 
 /* Notes & banners */
 .org-demo-note { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 6px 6px 6px 14px; border-radius: 10px; background: #fff; border: 1px dashed #b9c9c3; color: var(--org-muted); font-size: 16px; }
+.org-demo-note svg { flex-shrink: 0; }
 .org-callout { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; padding: 14px 16px; border-radius: var(--org-radius); background: var(--org-amber-bg); color: #5c3605; }
 .org-callout svg { flex-shrink: 0; margin-top: 2px; }
 .org-banner { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 14px 16px; border-radius: var(--org-radius); }
@@ -181,7 +187,7 @@
 .org-field input, .org-field select, .org-field textarea {
   width: 100%; min-height: 52px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #b9c4c0; background: #fff;
   font: inherit; font-size: 18px; color: var(--org-ink);
-  scroll-margin-top: 96px; /* keep focused field clear of the sticky header */
+  scroll-margin-top: 140px; /* keep focused field clear of the sticky header */
 }
 .org-field textarea { min-height: 96px; resize: vertical; }
 .org-field input:focus, .org-field select:focus, .org-field textarea:focus { border-color: var(--org-pine); outline: 3px solid #15866a33; outline-offset: 0; }
