@@ -24,7 +24,10 @@ interface Review {
   form: PosterForm;
   venueName: string | null;
   afterPrayer: PrayerName | null;
+  isYearAssumed: boolean;
 }
+
+const EMPTY_REVIEW = { form: EMPTY_POSTER_FORM, venueName: null, afterPrayer: null, isYearAssumed: false };
 
 function safetyNote({ hasBlurredQr, hasBlurredBankDetails }: ProtectedPoster): string {
   const blurred = [hasBlurredQr && "a QR code", hasBlurredBankDetails && "bank details"].filter(Boolean).join(" and ");
@@ -84,8 +87,8 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
     }
     setPoster(checked);
     setReview(result.kind === "read"
-      ? { mode: result.isDemo ? "demo" : "ai", form: formFromSuggestion(result.suggestion, venues), venueName: result.suggestion.venueName, afterPrayer: result.suggestion.afterPrayer }
-      : { mode: "unavailable", form: EMPTY_POSTER_FORM, venueName: null, afterPrayer: null });
+      ? { mode: result.isDemo ? "demo" : "ai", form: formFromSuggestion(result.suggestion, venues), venueName: result.suggestion.venueName, afterPrayer: result.suggestion.afterPrayer, isYearAssumed: result.suggestion.isYearAssumed }
+      : { ...EMPTY_REVIEW, mode: "unavailable" });
   }
 
   function startOver() {
@@ -98,7 +101,7 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
 
   function typeManually() {
     startOver();
-    setReview({ mode: "manual", form: EMPTY_POSTER_FORM, venueName: null, afterPrayer: null });
+    setReview({ ...EMPTY_REVIEW, mode: "manual" });
   }
 
   return (
@@ -113,6 +116,7 @@ export function PosterImport({ venues, onSaveDraft }: PosterImportProps) {
           initialForm={review.form}
           posterVenueName={review.venueName}
           afterPrayer={review.afterPrayer}
+          isYearAssumed={review.isYearAssumed}
           posterPreview={posterPreview}
           posterSafetyNote={poster && safetyNote(poster)}
           venues={venues}

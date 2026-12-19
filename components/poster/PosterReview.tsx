@@ -20,6 +20,8 @@ interface PosterReviewProps {
   posterVenueName: string | null;
   /** Set when the poster says "after <prayer>" instead of a clock time. */
   afterPrayer: PrayerName | null;
+  /** Set when the poster shows no year, so the next upcoming date was used. */
+  isYearAssumed: boolean;
   posterPreview: string | null;
   posterSafetyNote: string | null;
   venues: Venue[];
@@ -46,7 +48,7 @@ function Field({ name, label, required = false, message, info, children }: Field
   );
 }
 
-export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, posterPreview, posterSafetyNote, venues, onBack, onSave }: PosterReviewProps) {
+export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, isYearAssumed, posterPreview, posterSafetyNote, venues, onBack, onSave }: PosterReviewProps) {
   const [typedForm, setForm] = useState(initialForm);
   const [hasTypedTime, setHasTypedTime] = useState(false);
   const [errors, setErrors] = useState<PosterFormErrors>({});
@@ -76,6 +78,10 @@ export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, 
 
   const prayerInfo = prayer && prayerStart
     ? `The poster says after ${PRAYER_LABELS[prayer]}. JAKIM's time is ${formatTime(prayerStart.prayerTime)} (${PRAYER_ZONE_LABEL}), plus ${MINUTES_AFTER_PRAYER} minutes. Change it if needed.`
+    : undefined;
+
+  const yearInfo = isYearAssumed && form.date === initialForm.date
+    ? "The poster doesn't show a year, so we used the next upcoming date. Check it."
     : undefined;
 
   const bind = (name: keyof PosterForm) => ({
@@ -130,7 +136,7 @@ export function PosterReview({ mode, initialForm, posterVenueName, afterPrayer, 
           <Field name="speaker" label="Speaker" message={messageFor("speaker")}>
             <input type="text" maxLength={200} {...bind("speaker")} />
           </Field>
-          <Field name="date" label="Date" required message={messageFor("date")}>
+          <Field name="date" label="Date" required message={messageFor("date")} info={yearInfo}>
             <input type="date" {...bind("date")} />
           </Field>
           <Field name="time" label="Start time" required message={messageFor("time")} info={prayerInfo}>

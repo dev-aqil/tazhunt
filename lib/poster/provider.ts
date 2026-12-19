@@ -1,7 +1,8 @@
 import type { PosterSuggestion } from "../contracts";
 import type { PosterType } from "./image";
+import { readWithIlmu } from "./ilmu";
 import { prayerFromTimeText, type PrayerName } from "./prayer";
-import { toPosterSuggestion } from "./suggestion";
+import { resolvePrintedDate, toPosterSuggestion } from "./suggestion";
 
 export interface PosterImage {
   bytes: Uint8Array;
@@ -11,6 +12,8 @@ export interface PosterImage {
 /** The shared suggestion, plus the prayer when the poster says "after <prayer>" instead of a clock time. */
 export interface PosterReading extends PosterSuggestion {
   afterPrayer: PrayerName | null;
+  /** The poster shows no year, so the next upcoming date was used. */
+  isYearAssumed: boolean;
 }
 
 export interface PosterExtraction {
@@ -24,27 +27,34 @@ export class PosterReaderUnavailableError extends Error {}
 const DEMO_RESULT = {
   title: "Kuliah Maghrib (demo)",
   speaker: "Ustaz Mirza bin Ahmad",
-  date: "2027-01-22",
+  dateText: "Jumaat, 22 Januari 2027",
+  day: 22,
+  month: 1,
+  year: 2027,
   time: null,
   timeText: "Selepas Maghrib",
   venueName: "Masjid As-Salam (demo)",
   description: null,
 };
 
-/** `timeText` is the time exactly as printed. A clock time on the poster always wins over the prayer rule. */
-function toPosterReading(raw: { timeText?: unknown }): PosterReading {
-  const suggestion = toPosterSuggestion(raw);
-  return { ...suggestion, afterPrayer: suggestion.time ? null : prayerFromTimeText(raw.timeText) };
+/** Checks raw AI output. The organizer still reviews everything before saving. */
+function toPosterReading(raw: unknown): PosterReading {
+  const fields = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const { date, isYearAssumed } = resolvePrintedDate(fields, malaysiaToday());
+  // A clock time must really be printed. It always wins over the prayer rule.
+  const hasPrintedTime = typeof fields.timeText === "string" && /\d/.test(fields.timeText);
+  const suggestion = toPosterSuggestion({ ...fields, date, time: hasPrintedTime ? fields.time : null });
+  return { ...suggestion, isYearAssumed, afterPrayer: suggestion.time ? null : prayerFromTimeText(fields.timeText) };
 }
 
-/**
- * Reads a poster. The vision provider is not chosen yet, so without demo mode this reports
- * that it is unavailable and the organizer types the details. Add the real call here, pass its
- * output (including timeText) through toPosterReading, and return source "ai".
- */
-export async function readPoster(_image: PosterImage): Promise<PosterExtraction> {
+const malaysiaToday = () => new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/** Reads a poster with ILMU, or returns the labelled sample when POSTER_AI_MODE=demo. */
+export async function readPoster(image: PosterImage): Promise<PosterExtraction> {
   if (process.env.POSTER_AI_MODE === "demo") {
     return { source: "demo", suggestion: toPosterReading(DEMO_RESULT) };
   }
-  throw new PosterReaderUnavailableError("No poster-reading provider is configured.");
+  const apiKey = process.env.POSTER_AI_API_KEY;
+  if (!apiKey) throw new PosterReaderUnavailableError("POSTER_AI_API_KEY is not set.");
+  return { source: "ai", suggestion: toPosterReading(await readWithIlmu(image, apiKey)) };
 }
