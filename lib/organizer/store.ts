@@ -10,11 +10,11 @@ import type {
   EventAction,
   EventInput,
   Organization,
-  PosterSuggestion,
   TazkirahEvent,
   Venue,
 } from "../contracts";
 
+import type { PosterReading } from "../poster/provider";
 import { getBrowserSupabase, hasSupabaseConfig } from "../supabase/browser";
 
 export const USE_API = process.env.NEXT_PUBLIC_USE_API === "true" ||
@@ -303,18 +303,18 @@ export async function runAction(id: string, action: EventAction): Promise<Tazkir
 }
 
 /** Poster extraction (#6). Throws when the service is unavailable so the UI falls back to manual entry. */
-export async function extractPoster(file: File): Promise<{ suggestion: PosterSuggestion; demo: boolean }> {
+export async function extractPoster(file: File): Promise<{ suggestion: PosterReading; demo: boolean }> {
   const form = new FormData();
   form.append("poster", file);
   let res: Response;
   try {
     const headers = USE_API ? await authenticatedHeaders() : undefined;
-    res = await fetch("/api/poster/extract", { method: "POST", body: form, headers });
+    res = await fetch("/api/poster/extract", { method: "POST", body: form, headers, signal: AbortSignal.timeout(30_000) });
   } catch {
     throw new StoreError("unavailable", "Auto-fill is unavailable right now.");
   }
   if (!res.ok) throw new StoreError("unavailable", "Auto-fill is unavailable right now.");
-  const body = (await res.json()) as ApiResponse<PosterSuggestion>;
+  const body = (await res.json()) as ApiResponse<PosterReading>;
   if (body.error) throw new StoreError(body.error.code, body.error.message);
   return { suggestion: body.data, demo: res.headers.get("X-Poster-Source") === "demo" };
 }
