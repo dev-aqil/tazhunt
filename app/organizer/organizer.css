@@ -106,6 +106,8 @@
 .org-header__right { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-left: auto; }
 .org-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 700; font-size: calc(22px * var(--s)); text-decoration: none; letter-spacing: -0.01em; min-height: 44px; }
 .org-brand__tag { font-size: calc(13px * var(--s)); font-weight: 600; color: var(--soft-ink); background: var(--soft); border: 1px solid var(--glass-edge); padding: 3px 9px; border-radius: 99px; }
+.org-logo { display: block; width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
+.org[data-theme="dark"] .org-logo { box-shadow: 0 0 0 1px rgba(224, 194, 122, 0.45); }
 .org-nav__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .org-nav__link:hover { background: var(--soft); }
 
@@ -125,7 +127,7 @@
 @media (max-width: 420px) {
   .org-header__inner { gap: 4px; }
   .org-brand { font-size: calc(19px * var(--s)); gap: 6px; }
-  .org-brand svg { width: 28px; height: 28px; }
+  .org-brand .org-logo { width: 32px; height: 32px; border-radius: 8px; }
   .org-brand__tag { font-size: calc(12px * var(--s)); padding: 2px 7px; }
   .org-nav__link { padding: 0 6px; font-size: calc(15px * var(--s)); }
 }
