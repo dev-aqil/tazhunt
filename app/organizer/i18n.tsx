@@ -17,6 +17,26 @@ const en = {
   resetDemo: "Reset demo",
   demoReset: "Demo data reset.",
   mosqueDashboard: "Mosque dashboard",
+  authTitle: "Organizer sign in",
+  authHelp: "Use the account provided by your mosque or event organization.",
+  authEmail: "Email",
+  authPassword: "Password",
+  authSignIn: "Sign in",
+  authSigningIn: "Signing in...",
+  authSignOut: "Sign out",
+  authLoading: "Checking your organizer access...",
+  authError: "Couldn't sign in. Check your email and password and try again.",
+  authNoMembership: "This account is not assigned to an organizer. Ask your administrator to grant access.",
+  authAccessError: "Couldn't check your organizer access. Try again.",
+  authSignOutError: "Couldn't sign out. Try again.",
+  authConfig: "Organizer access is unavailable. Ask the administrator to configure Supabase.",
+  errUnauthorized: "Your session expired. Sign out and sign in again.",
+  errForbidden: "Your account does not have permission to manage this event.",
+  errConflict: "Someone updated this event. Refresh and try again.",
+  errPublishRetry: "The draft was saved, but publishing could not be confirmed. Retry to finish the same event.",
+  errImageDecode: "Couldn't read this image. Choose another file or enter the details manually.",
+  posterDemo: "These are example poster suggestions. Check and replace them before publishing.",
+  posterPreviewOnly: "Poster preview only. Event details will be saved; the new poster image is not uploaded yet.",
   verified: "Verified organizer",
   verificationPending: "Verification pending",
   addEvent: "Add event",
@@ -78,7 +98,7 @@ const en = {
   posterQ: "Have a poster for this event?",
   posterLead: "Upload it and we'll try to fill in the details for you. You'll check everything before it goes live.",
   choosePoster: "Choose poster image",
-  posterFormats: "JPG or PNG, a phone photo is fine",
+  posterFormats: "JPG, PNG or WebP, up to 5 MB",
   noPoster: "No poster, I'll type the details",
   posterAlt: "Uploaded event poster",
   changePoster: "Change poster",
@@ -114,7 +134,7 @@ const en = {
   errStart: "Choose the start time.",
   errEnd: "End time must be after the start time.",
   errVenue: "Choose where it takes place.",
-  errImage: "Please choose an image file (JPG or PNG).",
+  errImage: "Choose a JPG, PNG or WebP image up to 5 MB.",
   errVenues: "Couldn't load venues. Refresh the page to try again.",
   errSave: "Couldn't save. Check your connection and try again.",
   publishEvent: "Publish event",
@@ -145,6 +165,26 @@ const ms: Dict = {
   resetDemo: "Set semula demo",
   demoReset: "Data demo telah ditetapkan semula.",
   mosqueDashboard: "Papan pemuka masjid",
+  authTitle: "Log masuk penganjur",
+  authHelp: "Gunakan akaun yang diberikan oleh masjid atau organisasi anda.",
+  authEmail: "E-mel",
+  authPassword: "Kata laluan",
+  authSignIn: "Log masuk",
+  authSigningIn: "Sedang log masuk...",
+  authSignOut: "Log keluar",
+  authLoading: "Menyemak akses penganjur...",
+  authError: "Tidak dapat log masuk. Semak e-mel dan kata laluan, kemudian cuba lagi.",
+  authNoMembership: "Akaun ini belum diberikan akses penganjur. Hubungi pentadbir anda.",
+  authAccessError: "Tidak dapat menyemak akses penganjur. Sila cuba lagi.",
+  authSignOutError: "Tidak dapat log keluar. Sila cuba lagi.",
+  authConfig: "Akses penganjur tidak tersedia. Hubungi pentadbir untuk konfigurasi Supabase.",
+  errUnauthorized: "Sesi anda tamat. Log keluar dan log masuk semula.",
+  errForbidden: "Akaun anda tidak dibenarkan mengurus acara ini.",
+  errConflict: "Acara ini telah dikemas kini. Muat semula dan cuba lagi.",
+  errPublishRetry: "Draf telah disimpan, tetapi penerbitan belum disahkan. Cuba lagi untuk acara yang sama.",
+  errImageDecode: "Gambar tidak dapat dibaca. Pilih fail lain atau taip butiran secara manual.",
+  posterDemo: "Ini ialah contoh cadangan poster. Semak dan ganti sebelum disiarkan.",
+  posterPreviewOnly: "Pratonton poster sahaja. Butiran acara akan disimpan; gambar poster baharu belum dimuat naik.",
   verified: "Penganjur disahkan",
   verificationPending: "Pengesahan dalam proses",
   addEvent: "Tambah acara",
@@ -204,7 +244,7 @@ const ms: Dict = {
   posterQ: "Ada poster untuk acara ini?",
   posterLead: "Muat naik poster dan kami akan cuba isikan butiran untuk anda. Anda akan menyemak semuanya sebelum ia disiarkan.",
   choosePoster: "Pilih gambar poster",
-  posterFormats: "JPG atau PNG, gambar telefon pun boleh",
+  posterFormats: "JPG, PNG atau WebP, sehingga 5 MB",
   noPoster: "Tiada poster, saya akan taip butiran",
   posterAlt: "Poster acara yang dimuat naik",
   changePoster: "Tukar poster",
@@ -240,7 +280,7 @@ const ms: Dict = {
   errStart: "Pilih masa mula.",
   errEnd: "Masa tamat mesti selepas masa mula.",
   errVenue: "Pilih tempat acara.",
-  errImage: "Sila pilih fail gambar (JPG atau PNG).",
+  errImage: "Pilih gambar JPG, PNG atau WebP sehingga 5 MB.",
   errVenues: "Tidak dapat memuatkan senarai tempat. Muat semula halaman untuk cuba lagi.",
   errSave: "Tidak dapat menyimpan. Semak sambungan dan cuba lagi.",
   publishEvent: "Terbitkan acara",
@@ -306,8 +346,11 @@ export const useLang = () => useContext(Ctx);
 
 /** Translate a StoreError code into the current language. */
 export function errorText(t: Dict, code: string | undefined) {
-  if (code === "not_found") return t.errNotFound;
-  if (code === "invalid_state") return t.errInvalidState;
+  if (code === "UNAUTHORIZED") return t.errUnauthorized;
+  if (code === "FORBIDDEN") return t.errForbidden;
+  if (code === "EVENT_CONFLICT") return t.errConflict;
+  if (code === "not_found" || code === "NOT_FOUND") return t.errNotFound;
+  if (code === "invalid_state" || code === "INVALID_STATUS_TRANSITION") return t.errInvalidState;
   return t.errGeneric;
 }
 

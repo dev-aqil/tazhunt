@@ -2,8 +2,8 @@
  * Organizer data access for issue #5.
  *
  * Uses the shared HTTP contract (context.md §12.3) when NEXT_PUBLIC_USE_API=true.
- * Until #7 ships the endpoints, it uses a browser-local demo store seeded with
- * clearly labelled demo data, applying the same status rules as the contract.
+ * With Supabase configured it uses the real API by default. Without configuration
+ * (or when explicitly disabled), it uses clearly labelled browser-local demo data.
  */
 import type {
   ApiResponse,
@@ -15,7 +15,10 @@ import type {
   Venue,
 } from "../contracts";
 
-export const USE_API = process.env.NEXT_PUBLIC_USE_API === "true";
+import { getBrowserSupabase, hasSupabaseConfig } from "../supabase/browser";
+
+export const USE_API = process.env.NEXT_PUBLIC_USE_API === "true" ||
+  (process.env.NEXT_PUBLIC_USE_API !== "false" && hasSupabaseConfig);
 
 export class StoreError extends Error {
   constructor(public code: string, message: string) {
@@ -25,11 +28,36 @@ export class StoreError extends Error {
 
 // ---------- Real API (#7) ----------
 
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    headers: init?.body instanceof FormData ? init?.headers : { "Content-Type": "application/json", ...init?.headers },
+async function authenticatedHeaders(init?: HeadersInit): Promise<Headers> {
+  const { data, error } = await getBrowserSupabase().auth.getSession();
+  if (error || !data.session) {
+    throw new StoreError("UNAUTHORIZED", "Please sign in again.");
+  }
+  const headers = new Headers(init);
+  headers.set("Authorization", `Bearer ${data.session.access_token}`);
+  return headers;
+}
+
+export async function listOrganizerOrganizations(): Promise<Organization[]> {
+  const supabase = getBrowserSupabase();
+  const { data, error } = await supabase
+    .from("organization_members")
+    .select("organization:organizations!inner(id,name,verified)")
+    .order("organization_id");
+
+  if (error) throw new StoreError("DATABASE_ERROR", error.message);
+  return (data ?? []).flatMap((row) => {
+    const organizations = row.organization as unknown as Organization | Organization[] | null;
+    return organizations ? (Array.isArray(organizations) ? organizations : [organizations]) : [];
   });
+}
+
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = path.startsWith("/api/organizer/")
+    ? await authenticatedHeaders(init?.headers)
+    : new Headers(init?.headers);
+  if (init?.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
+  const res = await fetch(path, { ...init, headers });
   let body: ApiResponse<T>;
   try {
     body = await res.json();
@@ -231,6 +259,8 @@ export async function updateEvent(id: string, input: Partial<EventInput>): Promi
     throw new StoreError("invalid_state", "Cancelled or past events can't be edited.");
   }
   const significant =
+    (input.title !== undefined && input.title.trim() !== e.title) ||
+    (input.speaker !== undefined && input.speaker !== e.speaker) ||
     (input.startsAt !== undefined && input.startsAt !== e.startsAt) ||
     (input.endsAt !== undefined && input.endsAt !== e.endsAt) ||
     (input.venueId !== undefined && input.venueId !== e.venue.id);
@@ -273,17 +303,18 @@ export async function runAction(id: string, action: EventAction): Promise<Tazkir
 }
 
 /** Poster extraction (#6). Throws when the service is unavailable so the UI falls back to manual entry. */
-export async function extractPoster(file: File): Promise<PosterSuggestion> {
+export async function extractPoster(file: File): Promise<{ suggestion: PosterSuggestion; demo: boolean }> {
   const form = new FormData();
   form.append("poster", file);
   let res: Response;
   try {
-    res = await fetch("/api/poster/extract", { method: "POST", body: form });
+    const headers = USE_API ? await authenticatedHeaders() : undefined;
+    res = await fetch("/api/poster/extract", { method: "POST", body: form, headers });
   } catch {
     throw new StoreError("unavailable", "Auto-fill is unavailable right now.");
   }
   if (!res.ok) throw new StoreError("unavailable", "Auto-fill is unavailable right now.");
   const body = (await res.json()) as ApiResponse<PosterSuggestion>;
   if (body.error) throw new StoreError(body.error.code, body.error.message);
-  return body.data;
+  return { suggestion: body.data, demo: res.headers.get("X-Poster-Source") === "demo" };
 }

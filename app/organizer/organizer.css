@@ -212,3 +212,16 @@
 .org-form__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .org-form__actions .org-btn--primary { flex: 2 1 220px; }
 .org-form__actions .org-btn--secondary { flex: 1 1 160px; }
+
+/* Organizer authentication reuses the dashboard form controls. */
+.org-auth-card {
+  max-width: 480px; margin: 24px auto; padding: 24px;
+  background: #fff; border: 1px solid var(--org-line); border-radius: var(--org-radius);
+}
+.org-auth-card h1 { margin: 0 0 12px; font-size: calc(26px * var(--org-scale, 1)); }
+.org-auth-card .org-btn { margin-top: 10px; }
+.org-auth-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 16px; color: var(--org-muted);
+}
+.org-auth-bar span { overflow-wrap: anywhere; }
