@@ -482,14 +482,14 @@ No decision has been made to scrape competitor event data. The primary source of
 3. Should public transport be emphasized in UI ordering even though "all modes" was chosen?
 4. What is the final confirmation window — 24 hours suggested, configurable?
 5. Merge **My Events** and **Saved**, or keep both? The discussion noted they overlap.
-6. Final tech stack, auth provider, hosting and notification infrastructure.
-7. Concrete data model/schema and API contracts.
+6. Hosting and notification infrastructure; managed Supabase PostgreSQL, Auth and Storage are confirmed for the backend (see §12).
+7. Database implementation and migration details (#7); the shared event/API contract is defined in §12 and lib/contracts.ts.
 8. How to validate the problem with real students and organizers before/after the hackathon.
 9. Long-term business/sustainability model (suggested: free for students and mosques initially; partnerships later).
 10. Whether to adopt the **[Suggested]** extras: Tazkirah Journal, route-aware nearby notifications ("while commuting" alerts within 1/3/5/10 km from the original concept), "travel-friendly events" sorting, attendance analytics, community feedback. (Organizer-side poster/AI extraction is now tracked as P0 issue #6.)
 11. Final approval of tagline and visual sample (sample image not available in the source discussion).
 12. Exact shape of the single front-end demo flow for the 5-hour sprint (see §5.6 and §10).
-13. Final stack: issue #1 prefers a **mobile-first PWA + responsive organizer dashboard + one backend**, pending team confirmation.
+13. Confirmed stack: **mobile-first Next.js app + responsive organizer dashboard + managed Supabase backend** (see §12).
 14. Attendance-reward verification mechanism and sponsor model for stretch issue #11 (demo only).
 15. Issue owners: none of issues #1–#11 had assignees at the time of writing.
 
@@ -525,7 +525,7 @@ If you are continuing this project:
 
 | # | Title | Priority | Key scope / acceptance | Depends on |
 |---|---|---|---|---|
-| 1 | Project foundation and shared contracts | **P0 · First** | Agree stack, repo structure, local dev commands, env var names, event schema/statuses/API contract; team can run project locally. Preference: **mobile-first PWA + responsive organizer dashboard + one backend**, pending team confirmation | — |
+| 1 | Project foundation and shared contracts | **P0 · First** | Agree stack, repo structure, local dev commands, env var names, event schema/statuses/API contract; team can run project locally. Confirmed: **mobile-first Next.js app + responsive organizer dashboard + managed Supabase backend** | — |
 | 2 | Shared design system and UI components | P0 | Turquoise/emerald tokens, typography, controls, event cards, confirmation states, accessible touch targets for both surfaces | #1 |
 | 3 | Student event discovery and details | P0 | Home, Find Nearby, map/list, event details; campus/current-location anchor with manual fallback; radius filters; status + last update; location-denied/empty states; save → My Events | #1, #2, #7 |
 | 4 | Travel planning and navigation | P0 | Walking + driving routes/ETAs when supported; cycling/motorcycle/transit only if coverage and time allow; clear fallback; no invented ETAs; open in map app | #1, #3, #7 |
@@ -585,7 +585,7 @@ Finalists present for 4 minutes followed by 2 minutes of Q&A. See the official s
 
 The existing Next.js App Router, React and TypeScript project is the frontend foundation. Build student and organizer views in the same repository and use one shared HTTP API. The student interface is mobile-first and may be installed as a PWA once PWA setup is implemented. The organizer interface is responsive for desktop and mobile. A separate presentation route can be added during the final sprint.
 
-Supabase PostgreSQL and Auth are the recommended backend pending confirmation by the technical leads. The HTTP contract below is independent of the backend implementation. Google Maps Platform is the proposed routing provider; confirm successful route responses for the pilot area. Select the poster vision provider with the owner of #6.
+Managed Supabase PostgreSQL, Auth and Storage are the confirmed backend. Blakie (idrisharis12) owns Supabase project creation, migrations, permissions and the shared event APIs in issue #7. The HTTP contract below is independent of the backend implementation. Google Maps Platform is the proposed routing provider; confirm successful route responses for the pilot area. Select the poster vision provider with the owner of #6.
 
 - `app/(student)/`: future shared student layout and routes `/`, `/nearby`, `/events/[id]`, `/events/[id]/travel`, `/saved` and `/profile`. Coordinate moving the existing mobile shell into the group before adding routes under it.
 - `app/organizer/`: organizer dashboard and event editing screens, owned by #5.
@@ -593,13 +593,13 @@ Supabase PostgreSQL and Auth are the recommended backend pending confirmation by
 - `lib/contracts.ts`: canonical TypeScript payloads for all frontend/API contributors.
 - `public/icons/`, `app/globals.css`: existing mobile design foundation, owned by #2/#13 within their assigned scopes.
 
-Run `npm ci`, then `npm run dev` from the repository root and open http://localhost:3000. Use `npm run build` before opening a PR. Copy `.env.example` to `.env.local` only when using a real integration. Fill the relevant values after agreeing provider access. Never commit actual credentials. Browser map keys must be restricted to authorized origins/APIs; private integration keys remain server-side.
+Run `npm ci`, then `npm run dev` from the repository root and open http://localhost:3000. Use `npm run build` before opening a PR. Copy `.env.example` to `.env.local` only when using a real integration. Fill the relevant values after the issue owners provide access privately. Never commit actual credentials. Browser map keys must be restricted to authorized origins/APIs; private integration keys remain server-side.
 
 ### 12.2 Shared event data
 
 Import the shapes from `lib/contracts.ts`. IDs are opaque strings, date/time values use ISO 8601 timestamps with an explicit timezone, and the UI presents them in Malaysia time. Coordinates use decimal latitude/longitude. Missing optional content uses null. The read model embeds a venue and an organization to avoid extra frontend requests.
 
-Recommended relational storage (issue #7):
+Supabase PostgreSQL storage contract (issue #7):
 
 | Entity | Minimum fields |
 |---|---|
